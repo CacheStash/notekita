@@ -36,7 +36,9 @@ export interface PasswordHistoryItem {
 export interface PasswordAccount {
   id: string;
   email: string;
+  username?: string;
   service?: string;
+  group?: string;
   history: PasswordHistoryItem[];
   createdAt: number;
   updatedAt: number;

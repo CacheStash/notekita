@@ -7,6 +7,8 @@ interface PasswordVaultProps {
   onClose: () => void;
 }
 
+const DEFAULT_GROUPS = ['Mail', 'Entertainment', 'Social', 'Work', 'Finance', 'Other'];
+
 // Secure random generator using Web Crypto API
 const generateSecurePassword = (options: {
   length: number;
@@ -102,6 +104,8 @@ const formatTimeAgo = (timestamp: number): string => {
 
 export const PasswordVault: React.FC<PasswordVaultProps> = ({ user, onClose }) => {
   const [accounts, setAccounts] = useState<PasswordAccount[]>([]);
+  const [groups, setGroups] = useState<string[]>(DEFAULT_GROUPS);
+  const [activeGroup, setActiveGroup] = useState<string>('All');
   const [search, setSearch] = useState('');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -117,8 +121,22 @@ export const PasswordVault: React.FC<PasswordVaultProps> = ({ user, onClose }) =
   // Add Account Modal State
   const [isAddAccountOpen, setIsAddAccountOpen] = useState(false);
   const [newEmail, setNewEmail] = useState('');
+  const [newUsername, setNewUsername] = useState('');
   const [newService, setNewService] = useState('');
+  const [newGroup, setNewGroup] = useState('Mail');
   const [newInitialPass, setNewInitialPass] = useState('');
+
+  // Edit Account Modal State
+  const [editingAccount, setEditingAccount] = useState<PasswordAccount | null>(null);
+  const [editEmail, setEditEmail] = useState('');
+  const [editUsername, setEditUsername] = useState('');
+  const [editService, setEditService] = useState('');
+  const [editGroup, setEditGroup] = useState('');
+
+  // Manage Groups Modal State
+  const [isManageGroupsOpen, setIsManageGroupsOpen] = useState(false);
+  const [newGroupNameInput, setNewGroupNameInput] = useState('');
+  const [editingGroupItem, setEditingGroupItem] = useState<{ oldName: string; newName: string } | null>(null);
 
   // New Password input per card
   const [activeNewPassCardId, setActiveNewPassCardId] = useState<string | null>(null);
@@ -132,10 +150,12 @@ export const PasswordVault: React.FC<PasswordVaultProps> = ({ user, onClose }) =
     setTimeout(() => setToastMessage(null), 2200);
   };
 
-  const copyToClipboard = (text: string, type: 'email' | 'password') => {
+  const copyToClipboard = (text: string, type: 'email' | 'username' | 'password') => {
     if (!text) return;
     navigator.clipboard.writeText(text);
-    triggerToast(type === 'email' ? '✅ Email copied!' : '🔑 Password copied!');
+    if (type === 'email') triggerToast('✅ Email copied!');
+    else if (type === 'username') triggerToast('✅ Username copied!');
+    else triggerToast('🔑 Password copied!');
   };
 
   const toggleReveal = (key: string) => {
@@ -163,41 +183,78 @@ export const PasswordVault: React.FC<PasswordVaultProps> = ({ user, onClose }) =
     handleRegenerate();
   }, [handleRegenerate]);
 
-  // Load accounts from Supabase or LocalStorage
+  // Load groups and accounts from Supabase or LocalStorage
   useEffect(() => {
     const loadVaultData = async () => {
+      // 1. Load Groups
+      const cachedGroups = localStorage.getItem('notekita_vault_groups');
+      if (cachedGroups) {
+        try {
+          const parsed = JSON.parse(cachedGroups);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            setGroups(parsed);
+          }
+        } catch {
+          // ignore error
+        }
+      }
+
       if (user) {
-        const { data } = await supabase
+        // Fetch groups from Supabase
+        const { data: groupData } = await supabase
+          .from('notekita_notes')
+          .select('*')
+          .eq('user_id', user.id)
+          .eq('category', '__vault_groups__')
+          .single();
+
+        if (groupData?.content) {
+          try {
+            const parsed = JSON.parse(groupData.content);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              setGroups(parsed);
+              localStorage.setItem('notekita_vault_groups', JSON.stringify(parsed));
+            }
+          } catch {
+            // ignore error
+          }
+        }
+
+        // Fetch accounts from Supabase
+        const { data: accountData } = await supabase
           .from('notekita_notes')
           .select('*')
           .eq('user_id', user.id)
           .eq('category', '__vault_password__')
           .order('created_at', { ascending: false });
 
-        if (data && data.length > 0) {
-          const loaded: PasswordAccount[] = data.map((d: any) => {
+        if (accountData && accountData.length > 0) {
+          const loaded: PasswordAccount[] = accountData.map((d: any) => {
             let meta: any = {};
             try {
               meta = JSON.parse(d.content);
             } catch {
-              meta = { history: [], service: '' };
+              meta = { history: [], service: '', username: '', group: '' };
             }
 
             return {
               id: d.id,
               email: d.title,
-              service: meta.service || '',
+              username: meta.username || undefined,
+              service: meta.service || undefined,
+              group: meta.group || 'Other',
               history: Array.isArray(meta.history) ? meta.history : [],
               createdAt: new Date(d.created_at).getTime(),
               updatedAt: new Date(d.updated_at || d.created_at).getTime(),
             };
           });
           setAccounts(loaded);
+          localStorage.setItem('notekita_vault_accounts', JSON.stringify(loaded));
           return;
         }
       }
 
-      // Fallback local storage
+      // Fallback local storage for accounts
       const cached = localStorage.getItem('notekita_vault_accounts');
       if (cached) {
         try {
@@ -211,6 +268,41 @@ export const PasswordVault: React.FC<PasswordVaultProps> = ({ user, onClose }) =
     loadVaultData();
   }, [user]);
 
+  // Sync groups to Supabase and LocalStorage
+  const syncGroupsToStorage = async (updatedGroups: string[]) => {
+    setGroups(updatedGroups);
+    localStorage.setItem('notekita_vault_groups', JSON.stringify(updatedGroups));
+
+    if (user) {
+      const { data: existing } = await supabase
+        .from('notekita_notes')
+        .select('id')
+        .eq('user_id', user.id)
+        .eq('category', '__vault_groups__')
+        .maybeSingle();
+
+      if (existing) {
+        await supabase
+          .from('notekita_notes')
+          .update({
+            content: JSON.stringify(updatedGroups),
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', existing.id);
+      } else {
+        await supabase.from('notekita_notes').insert([
+          {
+            user_id: user.id,
+            title: 'Vault Groups',
+            content: JSON.stringify(updatedGroups),
+            category: '__vault_groups__',
+            is_private: true,
+          },
+        ]);
+      }
+    }
+  };
+
   // Save changes to Supabase and LocalStorage
   const syncAccount = async (account: PasswordAccount) => {
     if (user) {
@@ -219,6 +311,8 @@ export const PasswordVault: React.FC<PasswordVaultProps> = ({ user, onClose }) =
         title: account.email,
         content: JSON.stringify({
           service: account.service || '',
+          username: account.username || '',
+          group: account.group || 'Other',
           history: account.history,
         }),
         category: '__vault_password__',
@@ -264,7 +358,9 @@ export const PasswordVault: React.FC<PasswordVaultProps> = ({ user, onClose }) =
     const newAcc: PasswordAccount = {
       id: 'local_' + Date.now(),
       email,
+      username: newUsername.trim() || undefined,
       service: newService.trim() || undefined,
+      group: newGroup || 'Other',
       history: initialHistory,
       createdAt: Date.now(),
       updatedAt: Date.now(),
@@ -277,10 +373,46 @@ export const PasswordVault: React.FC<PasswordVaultProps> = ({ user, onClose }) =
     await syncAccount(newAcc);
 
     setNewEmail('');
+    setNewUsername('');
     setNewService('');
     setNewInitialPass('');
     setIsAddAccountOpen(false);
     triggerToast('Account added to Vault');
+  };
+
+  // Open Edit Modal for Account
+  const openEditModal = (account: PasswordAccount) => {
+    setEditingAccount(account);
+    setEditEmail(account.email);
+    setEditUsername(account.username || '');
+    setEditService(account.service || '');
+    setEditGroup(account.group || 'Other');
+  };
+
+  // Save Edited Account Details
+  const handleSaveEditedAccount = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingAccount) return;
+    const email = editEmail.trim();
+    if (!email) return;
+
+    const updatedAccount: PasswordAccount = {
+      ...editingAccount,
+      email,
+      username: editUsername.trim() || undefined,
+      service: editService.trim() || undefined,
+      group: editGroup || 'Other',
+      updatedAt: Date.now(),
+    };
+
+    const updatedList = accounts.map((a) => (a.id === editingAccount.id ? updatedAccount : a));
+    setAccounts(updatedList);
+    localStorage.setItem('notekita_vault_accounts', JSON.stringify(updatedList));
+
+    await syncAccount(updatedAccount);
+
+    setEditingAccount(null);
+    triggerToast('Account updated');
   };
 
   // Add New Password to Account (Recent to Old)
@@ -348,13 +480,125 @@ export const PasswordVault: React.FC<PasswordVaultProps> = ({ user, onClose }) =
     triggerToast('Account deleted');
   };
 
+  // Group Management Functions
+  const handleAddNewGroup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = newGroupNameInput.trim();
+    if (!trimmed) return;
+    if (groups.some((g) => g.toLowerCase() === trimmed.toLowerCase())) {
+      triggerToast('Group already exists');
+      return;
+    }
+
+    const updated = [...groups, trimmed];
+    await syncGroupsToStorage(updated);
+    setNewGroupNameInput('');
+    triggerToast(`Group "${trimmed}" created`);
+  };
+
+  const handleStartRenameGroup = (groupName: string) => {
+    setEditingGroupItem({ oldName: groupName, newName: groupName });
+  };
+
+  const handleSaveRenameGroup = async () => {
+    if (!editingGroupItem) return;
+    const oldName = editingGroupItem.oldName;
+    const newName = editingGroupItem.newName.trim();
+    if (!newName || newName === oldName) {
+      setEditingGroupItem(null);
+      return;
+    }
+
+    if (groups.some((g) => g.toLowerCase() === newName.toLowerCase() && g.toLowerCase() !== oldName.toLowerCase())) {
+      triggerToast('A group with this name already exists');
+      return;
+    }
+
+    // Update groups array
+    const updatedGroups = groups.map((g) => (g === oldName ? newName : g));
+    await syncGroupsToStorage(updatedGroups);
+
+    // Update all accounts with the old group name
+    const updatedAccounts = accounts.map((a) => (a.group === oldName ? { ...a, group: newName } : a));
+    setAccounts(updatedAccounts);
+    localStorage.setItem('notekita_vault_accounts', JSON.stringify(updatedAccounts));
+
+    // Sync affected accounts to db
+    for (const acc of updatedAccounts) {
+      if (acc.group === newName) {
+        await syncAccount(acc);
+      }
+    }
+
+    if (activeGroup === oldName) {
+      setActiveGroup(newName);
+    }
+
+    setEditingGroupItem(null);
+    triggerToast(`Group renamed to "${newName}"`);
+  };
+
+  const handleDeleteGroup = async (groupName: string) => {
+    if (groups.length <= 1) {
+      triggerToast('You must have at least one group');
+      return;
+    }
+
+    const count = accounts.filter((a) => a.group === groupName).length;
+    const confirmMsg =
+      count > 0
+        ? `Delete group "${groupName}"? ${count} account(s) will be moved to "Other".`
+        : `Delete group "${groupName}"?`;
+
+    if (!window.confirm(confirmMsg)) return;
+
+    let updatedGroups = groups.filter((g) => g !== groupName);
+    if (!updatedGroups.includes('Other')) {
+      updatedGroups.push('Other');
+    }
+    await syncGroupsToStorage(updatedGroups);
+
+    // Reassign accounts in this group to 'Other'
+    if (count > 0) {
+      const updatedAccounts = accounts.map((a) => (a.group === groupName ? { ...a, group: 'Other' } : a));
+      setAccounts(updatedAccounts);
+      localStorage.setItem('notekita_vault_accounts', JSON.stringify(updatedAccounts));
+
+      for (const acc of updatedAccounts) {
+        if (acc.group === 'Other') {
+          await syncAccount(acc);
+        }
+      }
+    }
+
+    if (activeGroup === groupName) {
+      setActiveGroup('All');
+    }
+
+    triggerToast(`Group "${groupName}" deleted`);
+  };
+
+  // Filter accounts by search query and active group
   const filteredAccounts = useMemo(() => {
-    if (!search.trim()) return accounts;
-    const q = search.toLowerCase();
-    return accounts.filter(
-      (a) => a.email.toLowerCase().includes(q) || a.service?.toLowerCase().includes(q)
-    );
-  }, [accounts, search]);
+    let result = accounts;
+
+    if (activeGroup !== 'All') {
+      result = result.filter((a) => (a.group || 'Other') === activeGroup);
+    }
+
+    if (search.trim()) {
+      const q = search.toLowerCase();
+      result = result.filter(
+        (a) =>
+          a.email.toLowerCase().includes(q) ||
+          a.username?.toLowerCase().includes(q) ||
+          a.service?.toLowerCase().includes(q) ||
+          a.group?.toLowerCase().includes(q)
+      );
+    }
+
+    return result;
+  }, [accounts, activeGroup, search]);
 
   const strength = calculateStrength(generatedPassword);
 
@@ -384,7 +628,7 @@ export const PasswordVault: React.FC<PasswordVaultProps> = ({ user, onClose }) =
                 </span>
               </div>
               <p className="text-[10px] text-slate-400 dark:text-zinc-500 font-medium">
-                Encrypted account credentials & password history
+                Encrypted credentials, groups & password history
               </p>
             </div>
           </div>
@@ -427,14 +671,14 @@ export const PasswordVault: React.FC<PasswordVaultProps> = ({ user, onClose }) =
       {/* Main Content Area */}
       <main className="max-w-6xl mx-auto px-4 py-8 w-full flex-1">
         {/* Search & Stats Bar */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-8">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6">
           <div className="relative w-full sm:w-80">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4 text-slate-400 dark:text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2">
               <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
             </svg>
             <input
               type="text"
-              placeholder="Search accounts or emails..."
+              placeholder="Search accounts, usernames, groups..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl pl-10 pr-4 py-2.5 text-xs text-slate-800 dark:text-zinc-200 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-indigo-500 transition-all shadow-sm"
@@ -443,13 +687,60 @@ export const PasswordVault: React.FC<PasswordVaultProps> = ({ user, onClose }) =
 
           <div className="flex items-center space-x-2 text-xs font-semibold text-slate-500 dark:text-zinc-400">
             <span className="px-3 py-1 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-full shadow-sm">
-              {accounts.length} {accounts.length === 1 ? 'Account' : 'Accounts'}
+              {filteredAccounts.length} of {accounts.length} {accounts.length === 1 ? 'Account' : 'Accounts'}
             </span>
             <span className="text-slate-300 dark:text-zinc-700">•</span>
             <span className="text-[11px] text-slate-400 dark:text-zinc-500">
-              Trigger command: <code className="text-indigo-500 font-mono">/pass</code>
+              Trigger: <code className="text-indigo-500 font-mono">/pass</code>
             </span>
           </div>
+        </div>
+
+        {/* Group Filter Tabs & Manage Groups Button */}
+        <div className="flex items-center justify-between gap-2 overflow-x-auto pb-4 mb-6 custom-scrollbar">
+          <div className="flex items-center space-x-1.5 flex-nowrap">
+            <button
+              onClick={() => setActiveGroup('All')}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap flex items-center space-x-1.5 ${
+                activeGroup === 'All'
+                  ? 'bg-slate-900 dark:bg-white text-white dark:text-zinc-950 shadow-sm'
+                  : 'bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-800'
+              }`}
+            >
+              <span>All</span>
+              <span className="text-[10px] opacity-70">({accounts.length})</span>
+            </button>
+
+            {groups.map((group) => {
+              const groupCount = accounts.filter((a) => (a.group || 'Other') === group).length;
+              const isActive = activeGroup === group;
+
+              return (
+                <button
+                  key={group}
+                  onClick={() => setActiveGroup(group)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap flex items-center space-x-1.5 ${
+                    isActive
+                      ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/30'
+                      : 'bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-800'
+                  }`}
+                >
+                  <span>{group}</span>
+                  <span className="text-[10px] opacity-70">({groupCount})</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            onClick={() => setIsManageGroupsOpen(true)}
+            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-xs font-bold text-slate-500 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 hover:border-indigo-300 dark:hover:border-indigo-800 transition-all shrink-0 ml-2 shadow-sm"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-3.5 h-3.5">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75" />
+            </svg>
+            <span>Manage Groups</span>
+          </button>
         </div>
 
         {/* Account Cards Grid */}
@@ -465,28 +756,35 @@ export const PasswordVault: React.FC<PasswordVaultProps> = ({ user, onClose }) =
                 >
                   {/* Card Header */}
                   <div>
-                    <div className="flex items-center justify-between gap-2 mb-1.5">
-                      <div className="flex items-center space-x-2 overflow-hidden">
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <div className="flex items-center space-x-1.5 flex-wrap gap-y-1 overflow-hidden">
+                        {/* Group Badge */}
+                        <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900/50 shrink-0">
+                          {account.group || 'Other'}
+                        </span>
+
+                        {/* Service Badge */}
                         {account.service && (
                           <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-900/50 shrink-0">
                             {account.service}
                           </span>
                         )}
-                        <span className="text-[10px] font-medium text-slate-400 dark:text-zinc-500">
+
+                        <span className="text-[10px] font-medium text-slate-400 dark:text-zinc-500 ml-1">
                           {account.history.length} {account.history.length === 1 ? 'entry' : 'entries'}
                         </span>
                       </div>
 
-                      <div className="flex items-center space-x-1">
+                      {/* Header Actions */}
+                      <div className="flex items-center space-x-1 shrink-0">
                         <button
-                          onClick={() => copyToClipboard(account.email, 'email')}
-                          title="Copy Email"
-                          className="flex items-center space-x-1 px-2.5 py-1 text-[11px] font-semibold text-slate-500 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400 bg-slate-50 dark:bg-zinc-800/80 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 rounded-lg border border-slate-200/60 dark:border-zinc-700/60 transition-colors"
+                          onClick={() => openEditModal(account)}
+                          title="Edit Account Details"
+                          className="p-1.5 text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors"
                         >
                           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-3.5 h-3.5">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75" />
+                            <path strokeLinecap="round" strokeLinejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125" />
                           </svg>
-                          <span>Copy Email</span>
                         </button>
 
                         <button
@@ -501,9 +799,42 @@ export const PasswordVault: React.FC<PasswordVaultProps> = ({ user, onClose }) =
                       </div>
                     </div>
 
-                    <h2 className="text-base font-bold text-slate-900 dark:text-white truncate" title={account.email}>
-                      {account.email}
-                    </h2>
+                    {/* Email and Copy Button */}
+                    <div className="flex items-center justify-between gap-2">
+                      <h2 className="text-base font-bold text-slate-900 dark:text-white truncate" title={account.email}>
+                        {account.email}
+                      </h2>
+                      <button
+                        onClick={() => copyToClipboard(account.email, 'email')}
+                        title="Copy Email"
+                        className="flex items-center space-x-1 px-2.5 py-1 text-[11px] font-semibold text-slate-500 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400 bg-slate-50 dark:bg-zinc-800/80 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 rounded-lg border border-slate-200/60 dark:border-zinc-700/60 transition-colors shrink-0"
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-3.5 h-3.5">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75" />
+                        </svg>
+                        <span>Copy</span>
+                      </button>
+                    </div>
+
+                    {/* Optional Username Row */}
+                    {account.username && (
+                      <div className="flex items-center justify-between gap-2 mt-1.5 pt-1.5 border-t border-slate-100 dark:border-zinc-800/60">
+                        <div className="flex items-center space-x-1.5 text-xs text-slate-600 dark:text-zinc-300 font-mono truncate">
+                          <span className="text-[10px] uppercase font-bold text-slate-400">User:</span>
+                          <span className="truncate">{account.username}</span>
+                        </div>
+                        <button
+                          onClick={() => copyToClipboard(account.username!, 'username')}
+                          title="Copy Username"
+                          className="flex items-center space-x-1 px-2 py-0.5 text-[10px] font-semibold text-slate-500 dark:text-zinc-400 hover:text-emerald-600 dark:hover:text-emerald-400 bg-slate-50 dark:bg-zinc-800/80 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 rounded-lg border border-slate-200/60 dark:border-zinc-700/60 transition-colors shrink-0"
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-3 h-3">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75" />
+                          </svg>
+                          <span>Copy User</span>
+                        </button>
+                      </div>
+                    )}
                   </div>
 
                   {/* Password History List (Recent to Old) */}
@@ -568,7 +899,7 @@ export const PasswordVault: React.FC<PasswordVaultProps> = ({ user, onClose }) =
                               key={item.id}
                               className={`flex items-center justify-between p-2.5 rounded-2xl border transition-all ${
                                 isLatest
-                                  ? 'bg-slate-50 dark:bg-zinc-800/50 border-slate-200/80 dark:border-zinc-700/60'
+                                   ? 'bg-slate-50 dark:bg-zinc-800/50 border-slate-200/80 dark:border-zinc-700/60'
                                   : 'bg-transparent border-slate-100 dark:border-zinc-800/60 opacity-80'
                               }`}
                             >
@@ -650,11 +981,11 @@ export const PasswordVault: React.FC<PasswordVaultProps> = ({ user, onClose }) =
               </svg>
             </div>
             <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1">
-              {search ? 'No matching accounts found' : 'Your Vault is empty'}
+              {search || activeGroup !== 'All' ? 'No matching accounts found' : 'Your Vault is empty'}
             </h3>
             <p className="text-slate-400 dark:text-zinc-500 max-w-sm text-xs mb-6">
-              {search
-                ? 'Try searching with a different email address or service name.'
+              {search || activeGroup !== 'All'
+                ? `No accounts found in "${activeGroup}" matching your query.`
                 : 'Create cards for email accounts to securely store and track previous passwords with timestamps.'}
             </p>
             <button
@@ -811,7 +1142,7 @@ export const PasswordVault: React.FC<PasswordVaultProps> = ({ user, onClose }) =
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-in fade-in duration-150">
           <form
             onSubmit={handleAddAccount}
-            className="bg-white dark:bg-zinc-900 w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 dark:border-zinc-800 p-6 space-y-5"
+            className="bg-white dark:bg-zinc-900 w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 dark:border-zinc-800 p-6 space-y-4 max-h-[90vh] overflow-y-auto custom-scrollbar"
           >
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-base text-slate-900 dark:text-white">Add Account Card</h3>
@@ -826,34 +1157,80 @@ export const PasswordVault: React.FC<PasswordVaultProps> = ({ user, onClose }) =
               </button>
             </div>
 
-            <div className="space-y-3.5">
+            <div className="space-y-3">
+              {/* Email / Account */}
               <div>
                 <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
-                  Email / Account Name *
+                  Email / Primary Account *
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. amir@mail.com"
+                  placeholder="e.g. amir@gmail.com"
                   value={newEmail}
                   onChange={(e) => setNewEmail(e.target.value)}
                   className="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
                 />
               </div>
 
+              {/* Username (Optional) */}
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                  Username (Optional)
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. amir_dev or gamer99"
+                  value={newUsername}
+                  onChange={(e) => setNewUsername(e.target.value)}
+                  className="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
+                />
+              </div>
+
+              {/* Group / Category */}
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    Group / Category *
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsManageGroupsOpen(true);
+                    }}
+                    className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline"
+                  >
+                    + Manage Groups
+                  </button>
+                </div>
+                <select
+                  value={newGroup}
+                  onChange={(e) => setNewGroup(e.target.value)}
+                  className="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 cursor-pointer"
+                >
+                  {groups.map((g) => (
+                    <option key={g} value={g}>
+                      {g}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Service / Provider */}
               <div>
                 <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
                   Service / Provider (Optional)
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. Google, GitHub, Netflix, Work"
+                  placeholder="e.g. Google, Netflix, Spotify, GitHub"
                   value={newService}
                   onChange={(e) => setNewService(e.target.value)}
                   className="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
                 />
               </div>
 
+              {/* Initial Password */}
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
@@ -893,6 +1270,247 @@ export const PasswordVault: React.FC<PasswordVaultProps> = ({ user, onClose }) =
               </button>
             </div>
           </form>
+        </div>
+      )}
+
+      {/* Edit Account Modal */}
+      {editingAccount && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-in fade-in duration-150">
+          <form
+            onSubmit={handleSaveEditedAccount}
+            className="bg-white dark:bg-zinc-900 w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 dark:border-zinc-800 p-6 space-y-4 max-h-[90vh] overflow-y-auto custom-scrollbar"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="font-bold text-base text-slate-900 dark:text-white">Edit Account Details</h3>
+              <button
+                type="button"
+                onClick={() => setEditingAccount(null)}
+                className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-zinc-200 rounded-full"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                  Email / Primary Account *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={editEmail}
+                  onChange={(e) => setEditEmail(e.target.value)}
+                  className="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                  Username (Optional)
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. amir_dev"
+                  value={editUsername}
+                  onChange={(e) => setEditUsername(e.target.value)}
+                  className="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                  Group / Category
+                </label>
+                <select
+                  value={editGroup}
+                  onChange={(e) => setEditGroup(e.target.value)}
+                  className="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 cursor-pointer"
+                >
+                  {groups.map((g) => (
+                    <option key={g} value={g}>
+                      {g}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                  Service / Provider (Optional)
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Google, Netflix, Spotify"
+                  value={editService}
+                  onChange={(e) => setEditService(e.target.value)}
+                  className="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center space-x-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setEditingAccount(null)}
+                className="w-1/2 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 text-xs font-bold text-slate-500 dark:text-zinc-400 hover:bg-slate-50 dark:hover:bg-zinc-800"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="w-1/2 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-lg shadow-indigo-600/20"
+              >
+                Save Changes
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Manage Groups Modal */}
+      {isManageGroupsOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-in fade-in duration-150">
+          <div className="bg-white dark:bg-zinc-900 w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 dark:border-zinc-800 p-6 space-y-5 max-h-[90vh] overflow-y-auto custom-scrollbar">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-2">
+                <div className="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z" />
+                  </svg>
+                </div>
+                <h3 className="font-bold text-base text-slate-900 dark:text-white">Manage Groups</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsManageGroupsOpen(false);
+                  setEditingGroupItem(null);
+                }}
+                className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-zinc-200 rounded-full"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            {/* Add New Group Input Form */}
+            <form onSubmit={handleAddNewGroup} className="flex items-center space-x-2">
+              <input
+                type="text"
+                placeholder="New group name (e.g. Gaming, Cloud)..."
+                value={newGroupNameInput}
+                onChange={(e) => setNewGroupNameInput(e.target.value)}
+                className="flex-1 bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
+              />
+              <button
+                type="submit"
+                className="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-indigo-600/20 whitespace-nowrap"
+              >
+                + Add
+              </button>
+            </form>
+
+            {/* Groups List */}
+            <div className="space-y-2">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                Existing Groups ({groups.length})
+              </label>
+
+              <div className="space-y-1.5 max-h-64 overflow-y-auto custom-scrollbar pr-1">
+                {groups.map((group) => {
+                  const count = accounts.filter((a) => (a.group || 'Other') === group).length;
+                  const isEditingThis = editingGroupItem?.oldName === group;
+
+                  return (
+                    <div
+                      key={group}
+                      className="flex items-center justify-between p-2.5 rounded-2xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200/70 dark:border-zinc-700/60 transition-all"
+                    >
+                      {isEditingThis ? (
+                        <div className="flex items-center space-x-2 flex-1 mr-2">
+                          <input
+                            type="text"
+                            value={editingGroupItem.newName}
+                            onChange={(e) =>
+                              setEditingGroupItem({ ...editingGroupItem, newName: e.target.value })
+                            }
+                            className="flex-1 bg-white dark:bg-zinc-900 border border-indigo-400 rounded-lg px-2 py-1 text-xs text-slate-900 dark:text-white font-medium focus:outline-none"
+                            autoFocus
+                          />
+                          <button
+                            type="button"
+                            onClick={handleSaveRenameGroup}
+                            className="px-2 py-1 bg-indigo-600 text-white rounded-lg text-[11px] font-bold hover:bg-indigo-700"
+                          >
+                            Save
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditingGroupItem(null)}
+                            className="px-2 py-1 bg-slate-200 dark:bg-zinc-700 text-slate-600 dark:text-zinc-300 rounded-lg text-[11px] font-bold"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="flex items-center space-x-2 truncate">
+                          <span className="text-xs font-bold text-slate-800 dark:text-zinc-200 truncate">
+                            {group}
+                          </span>
+                          <span className="text-[10px] text-slate-400 px-1.5 py-0.2 bg-white dark:bg-zinc-900 rounded-md border border-slate-200 dark:border-zinc-700">
+                            {count} {count === 1 ? 'account' : 'accounts'}
+                          </span>
+                        </div>
+                      )}
+
+                      {!isEditingThis && (
+                        <div className="flex items-center space-x-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => handleStartRenameGroup(group)}
+                            title="Rename group"
+                            className="p-1.5 text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-lg hover:bg-slate-200/60 dark:hover:bg-zinc-700/60 transition-colors"
+                          >
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-3.5 h-3.5">
+                              <path strokeLinecap="round" strokeLinejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125" />
+                            </svg>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteGroup(group)}
+                            title="Delete group"
+                            className="p-1.5 text-slate-400 hover:text-rose-500 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors"
+                          >
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-3.5 h-3.5">
+                              <path strokeLinecap="round" strokeLinejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+                            </svg>
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsManageGroupsOpen(false);
+                  setEditingGroupItem(null);
+                }}
+                className="w-full py-2.5 bg-slate-900 dark:bg-white text-white dark:text-zinc-900 rounded-xl text-xs font-bold hover:opacity-90 transition-all"
+              >
+                Done
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
