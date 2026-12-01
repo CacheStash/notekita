@@ -37,29 +37,29 @@ export const Calendar: React.FC<CalendarProps> = ({ notes, onSelectDate, onClose
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-zinc-900 w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 dark:border-zinc-800 overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/40 backdrop-blur-sm animate-in fade-in duration-200">
+      <div className="bg-white dark:bg-zinc-900 w-full max-w-md rounded-2xl shadow-2xl border border-stone-200 dark:border-zinc-800 overflow-hidden">
         <div className="p-6">
           <div className="flex justify-between items-center mb-6">
-            <h2 className="text-xl font-serif font-bold italic dark:text-white">Kalender Catatan</h2>
+            <h2 className="text-xl font-serif font-semibold italic dark:text-white">Kalender Catatan</h2>
             <button 
               onClick={onClose}
-              className="p-1 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded-full transition-colors"
+              className="p-1 hover:bg-stone-100 dark:hover:bg-zinc-800 rounded-full transition-colors"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6 text-slate-400">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6 text-stone-400">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
           </div>
 
           <div className="flex justify-between items-center mb-4">
-            <button onClick={prevMonth} className="p-2 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded-lg text-slate-500">
+            <button onClick={prevMonth} className="p-2 hover:bg-stone-100 dark:hover:bg-zinc-800 rounded-lg text-stone-500">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
               </svg>
             </button>
-            <h3 className="font-bold dark:text-white">{monthNames[month]} {year}</h3>
-            <button onClick={nextMonth} className="p-2 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded-lg text-slate-500">
+            <h3 className="font-semibold dark:text-white">{monthNames[month]} {year}</h3>
+            <button onClick={nextMonth} className="p-2 hover:bg-stone-100 dark:hover:bg-zinc-800 rounded-lg text-stone-500">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
               </svg>
@@ -68,7 +68,7 @@ export const Calendar: React.FC<CalendarProps> = ({ notes, onSelectDate, onClose
 
           <div className="grid grid-cols-7 gap-1 text-center mb-2">
             {['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'].map(d => (
-              <div key={d} className="text-[10px] font-bold text-slate-400 uppercase tracking-wider py-2">{d}</div>
+              <div key={d} className="text-[10px] font-semibold text-stone-400 uppercase tracking-normal py-2">{d}</div>
             ))}
           </div>
 
@@ -99,18 +99,18 @@ export const Calendar: React.FC<CalendarProps> = ({ notes, onSelectDate, onClose
                   className={`h-12 flex flex-col items-center justify-center rounded-xl relative transition-colors cursor-pointer ${
                     isSelected ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/20' :
                     isToday ? 'bg-indigo-50 dark:bg-indigo-900/20 ring-1 ring-indigo-500' : 
-                    'hover:bg-slate-50 dark:hover:bg-zinc-800'
+                    'hover:bg-stone-50 dark:hover:bg-zinc-800'
                   }`}
                 >
                   <span className={`text-xs font-medium ${
                     isSelected ? 'text-white' :
                     isToday ? 'text-indigo-600 dark:text-indigo-400' : 
-                    'text-slate-700 dark:text-zinc-300'
+                    'text-stone-700 dark:text-zinc-300'
                   }`}>
                     {day}
                   </span>
                   {count > 0 && (
-                    <span className={`absolute top-1 right-1 w-4 h-4 text-[8px] flex items-center justify-center rounded-full font-bold ${
+                    <span className={`absolute top-1 right-1 w-4 h-4 text-[8px] flex items-center justify-center rounded-full font-semibold ${
                       isSelected ? 'bg-white text-indigo-600' : 'bg-indigo-600 text-white'
                     }`}>
                       {count}

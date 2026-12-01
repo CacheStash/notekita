@@ -159,7 +159,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     const targetPin = isPinEnabled ? pin : null;
 
     if (isPinEnabled && pin.length !== 6) {
-      alert('⚠️ PIN harus 6 digit angka');
+      alert('PIN harus 6 digit angka');
       setLoading(false);
       return;
     }
@@ -173,9 +173,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       });
 
     if (error) {
-      alert('❌ Gagal menyimpan: ' + error.message);
+      alert('Gagal menyimpan: ' + error.message);
     } else {
-      alert('✅ Pengaturan berhasil diperbarui!');
+      alert('Pengaturan berhasil diperbarui.');
       onUpdateUser({ ...user, isPinEnabled, pin: targetPin || undefined, isContentHidden });
     }
     setLoading(false);
@@ -226,13 +226,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-zinc-900 w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 dark:border-zinc-800 overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/40 backdrop-blur-sm animate-in fade-in duration-200">
+      <div className="bg-white dark:bg-zinc-900 w-full max-w-md rounded-2xl shadow-2xl border border-stone-200 dark:border-zinc-800 overflow-hidden flex flex-col max-h-[90vh]">
         <div className="p-8 space-y-6 overflow-y-auto custom-scrollbar">
           <div className="flex justify-between items-center">
-            <h2 className="text-2xl font-serif font-bold italic dark:text-white">Pengaturan</h2>
-            <button onClick={onClose} className="p-1 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded-full transition-colors">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6 text-slate-400">
+            <h2 className="text-2xl font-serif font-semibold italic dark:text-white">Pengaturan</h2>
+            <button onClick={onClose} className="p-1 hover:bg-stone-100 dark:hover:bg-zinc-800 rounded-full transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6 text-stone-400">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
@@ -240,14 +240,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
           {/* Section: Kelola Kategori */}
           <div className="space-y-4">
-            <h3 className="text-sm font-bold dark:text-white">Kelola Kategori</h3>
+            <h3 className="text-sm font-semibold dark:text-white">Kelola Kategori</h3>
             <div className="flex flex-wrap gap-2">
               {categories.map((cat) => (
-                <div key={cat.id} className="flex items-center bg-slate-50 dark:bg-zinc-800/50 px-3 py-1.5 rounded-xl border border-slate-100 dark:border-zinc-700">
-                  <span className="text-[11px] font-bold text-slate-600 dark:text-zinc-400 mr-2">{cat.name}</span>
+                <div key={cat.id} className="flex items-center bg-stone-50 dark:bg-zinc-800/50 px-3 py-1.5 rounded-xl border border-stone-100 dark:border-zinc-700">
+                  <span className="text-[11px] font-semibold text-stone-600 dark:text-zinc-400 mr-2">{cat.name}</span>
                   <button 
                     onClick={() => handleDeleteCategory(cat.id)}
-                    className="text-slate-300 hover:text-red-500 transition-colors"
+                    className="text-stone-300 hover:text-red-500 transition-colors"
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-3 h-3">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -262,76 +262,76 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 value={newCatName}
                 onChange={(e) => setNewCatName(e.target.value)}
                 placeholder="Kategori baru..."
-                className="flex-1 bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-2 text-xs focus:outline-none dark:text-white"
+                className="flex-1 bg-stone-50 dark:bg-zinc-800 border border-stone-200 dark:border-zinc-700 rounded-xl px-4 py-2 text-xs focus:outline-none dark:text-white"
               />
               <button 
                 onClick={handleAddCategory}
                 disabled={loading || !newCatName.trim()}
-                className="bg-indigo-600 text-white px-4 py-2 rounded-xl text-xs font-bold hover:bg-indigo-700 disabled:opacity-50"
+                className="bg-indigo-600 text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-indigo-700 disabled:opacity-50"
               >
                 Tambah
               </button>
             </div>
           </div>
 
-          <hr className="border-slate-100 dark:border-zinc-800" />
+          <hr className="border-stone-100 dark:border-zinc-800" />
 
           {/* Section: Sensor Global */}
-          <div className="flex items-center justify-between bg-slate-50 dark:bg-zinc-800/50 p-4 rounded-2xl border border-slate-100 dark:border-zinc-800">
+          <div className="flex items-center justify-between bg-stone-50 dark:bg-zinc-800/50 p-4 rounded-2xl border border-stone-100 dark:border-zinc-800">
             <div>
-              <h3 className="text-sm font-bold dark:text-white">Sensor Konten Global</h3>
-              <p className="text-[10px] text-slate-500 uppercase font-bold tracking-tighter">Sembunyikan isi semua catatan</p>
+              <h3 className="text-sm font-semibold dark:text-white">Sensor Konten Global</h3>
+              <p className="text-[10px] text-stone-500 uppercase font-semibold tracking-tighter">Sembunyikan isi semua catatan</p>
             </div>
             <button 
               onClick={() => setIsContentHidden(!isContentHidden)}
-              className={`w-10 h-5 rounded-full transition-colors relative ${isContentHidden ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-zinc-700'}`}
+              className={`w-10 h-5 rounded-full transition-colors relative ${isContentHidden ? 'bg-indigo-600' : 'bg-stone-300 dark:bg-zinc-700'}`}
             >
-              <div className={`absolute top-1 w-3 h-3 bg-white rounded-full transition-all ${isContentHidden ? 'right-1' : 'left-1'}`} />
+              <div className={`absolute top-1 w-3 h-3 bg-white rounded-full transition-colors ${isContentHidden ? 'right-1' : 'left-1'}`} />
             </button>
           </div>
 
           {/* Section: PIN Keamanan */}
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold dark:text-white">Keamanan PIN (6 Digit)</h3>
+              <h3 className="text-sm font-semibold dark:text-white">Keamanan PIN (6 Digit)</h3>
               <button 
                 onClick={() => setIsPinEnabled(!isPinEnabled)}
-                className={`w-10 h-5 rounded-full transition-colors relative ${isPinEnabled ? 'bg-indigo-600' : 'bg-slate-300'}`}
+                className={`w-10 h-5 rounded-full transition-colors relative ${isPinEnabled ? 'bg-indigo-600' : 'bg-stone-300'}`}
               >
-                <div className={`absolute top-1 w-3 h-3 bg-white rounded-full transition-all ${isPinEnabled ? 'right-1' : 'left-1'}`} />
+                <div className={`absolute top-1 w-3 h-3 bg-white rounded-full transition-colors ${isPinEnabled ? 'right-1' : 'left-1'}`} />
               </button>
             </div>
             {isPinEnabled && (
               <input
                 type="text" maxLength={6} value={pin}
                 onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
-                className="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-3 text-center text-2xl font-bold tracking-[0.5em] focus:outline-none dark:text-white"
+                className="w-full bg-stone-50 dark:bg-zinc-800 border border-stone-200 dark:border-zinc-700 rounded-xl px-4 py-3 text-center text-2xl font-semibold tracking-[0.5em] focus:outline-none dark:text-white"
                 placeholder="••••••"
               />
             )}
-            <button onClick={handleSaveSettings} disabled={loading} className="w-full bg-indigo-600 text-white py-3 rounded-xl text-xs font-bold hover:bg-indigo-700 disabled:opacity-50">
+            <button onClick={handleSaveSettings} disabled={loading} className="w-full bg-indigo-600 text-white py-3 rounded-xl text-xs font-semibold hover:bg-indigo-700 disabled:opacity-50">
               Simpan Pengaturan
             </button>
           </div>
 
-          <hr className="border-slate-100 dark:border-zinc-800" />
+          <hr className="border-stone-100 dark:border-zinc-800" />
           
           {/* Section: Ganti Password */}
           <div className="space-y-3">
-             <h3 className="text-sm font-bold dark:text-white">Ganti Password</h3>
-             <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-2 text-sm dark:text-white" placeholder="Password baru" />
-             <button onClick={handleChangePassword} disabled={loading} className="w-full bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 py-2 rounded-xl text-xs font-bold">Ubah Password</button>
+             <h3 className="text-sm font-semibold dark:text-white">Ganti Password</h3>
+             <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="w-full bg-stone-50 dark:bg-zinc-800 border border-stone-200 dark:border-zinc-700 rounded-xl px-4 py-2 text-sm dark:text-white" placeholder="Password baru" />
+             <button onClick={handleChangePassword} disabled={loading} className="w-full bg-stone-100 dark:bg-zinc-800 text-stone-700 dark:text-zinc-300 py-2 rounded-xl text-xs font-semibold">Ubah Password</button>
           </div>
-<hr className="border-slate-100 dark:border-zinc-800" />
+<hr className="border-stone-100 dark:border-zinc-800" />
 
           {/* Section: Export & Import Data */}
           <div className="space-y-3">
-            <h3 className="text-sm font-bold dark:text-white">Backup & Restore</h3>
+            <h3 className="text-sm font-semibold dark:text-white">Backup & Restore</h3>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={handleExportJSON}
-                className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 hover:bg-slate-200 dark:hover:bg-zinc-700 transition"
+                className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-semibold bg-stone-100 dark:bg-zinc-800 text-stone-700 dark:text-zinc-200 hover:bg-stone-200 dark:hover:bg-zinc-700 transition"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
@@ -341,7 +341,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <button
                 type="button"
                 onClick={handleExportCSV}
-                className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 hover:bg-slate-200 dark:hover:bg-zinc-700 transition"
+                className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-semibold bg-stone-100 dark:bg-zinc-800 text-stone-700 dark:text-zinc-200 hover:bg-stone-200 dark:hover:bg-zinc-700 transition"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
@@ -361,7 +361,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold border border-dashed border-slate-300 dark:border-zinc-700 text-slate-600 dark:text-zinc-400 hover:bg-slate-50 dark:hover:bg-zinc-800 transition"
+              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-semibold border border-dashed border-stone-300 dark:border-zinc-700 text-stone-600 dark:text-zinc-400 hover:bg-stone-50 dark:hover:bg-zinc-800 transition"
             >
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
@@ -369,7 +369,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               Import Data (.json / .csv)
             </button>
           </div>
-          <button onClick={onLogout} className="w-full bg-red-50 dark:bg-red-900/10 text-red-600 py-3 rounded-xl text-xs font-bold">Logout</button>
+          <button onClick={onLogout} className="w-full bg-red-50 dark:bg-red-900/10 text-red-600 py-3 rounded-xl text-xs font-semibold">Logout</button>
         </div>
       </div>
     </div>

@@ -11,7 +11,7 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ theme, toggle }) => {
   return (
     <button
       onClick={toggle}
-      className="p-2 text-slate-500 dark:text-zinc-400 hover:text-indigo-500 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-zinc-900 rounded-xl transition-all"
+      className="p-2 text-stone-500 dark:text-zinc-400 hover:text-indigo-500 dark:hover:text-indigo-400 hover:bg-stone-100 dark:hover:bg-zinc-900 rounded-xl transition-colors"
       aria-label="Toggle Theme"
       title={theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
     >

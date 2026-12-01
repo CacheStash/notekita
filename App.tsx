@@ -60,17 +60,17 @@ useEffect(() => {
   return (
     <div className="fixed inset-0 z-[100] bg-zinc-950 flex flex-col items-center justify-center p-6 animate-in fade-in duration-300">
       <div className="mb-8 flex flex-col items-center">
-        <div className="w-16 h-16 bg-indigo-500/20 rounded-full flex items-center justify-center mb-4 text-indigo-500">
-          <div className="w-3 h-3 bg-indigo-500 rounded-full animate-pulse"></div>
+        <div className="w-12 h-12 bg-indigo-500/15 border border-indigo-500/30 rounded-2xl flex items-center justify-center mb-4 text-indigo-400">
+          <div className="w-2.5 h-2.5 bg-indigo-500 rounded-full"></div>
         </div>
-        <h2 className="text-xl font-bold text-white mb-2 font-serif italic">NoteKita Locked</h2>
-        <p className="text-sm text-zinc-500">Masukkan 6-digit PIN</p>
+        <h2 className="text-xl font-medium text-white mb-1 font-serif">NoteKita Terkunci</h2>
+        <p className="text-sm text-zinc-400">Masukkan 6-digit PIN</p>
       </div>
       <div className={`flex gap-4 mb-12 ${shake ? "animate-shake" : ""}`}>
         {[...Array(6)].map((_, i) => (
           <div
             key={i}
-            className={`w-4 h-4 rounded-full transition-all duration-200 ${i < input.length ? (error ? "bg-red-500 scale-110" : "bg-indigo-500 scale-110") : "bg-white/10"}`}
+            className={`w-4 h-4 rounded-full transition-colors duration-200 ${i < input.length ? (error ? "bg-red-500 scale-110" : "bg-indigo-500 scale-110") : "bg-white/10"}`}
           />
         ))}
       </div>
@@ -79,7 +79,7 @@ useEffect(() => {
           <button
             key={num}
             onClick={() => handlePress(num.toString())}
-            className="w-16 h-16 rounded-full bg-white/5 hover:bg-white/10 text-xl font-bold text-white transition-all active:scale-95 flex items-center justify-center"
+            className="w-16 h-16 rounded-full bg-white/5 hover:bg-white/10 text-xl font-medium tabular-nums text-white transition-[transform,background-color] active:scale-95 flex items-center justify-center"
           >
             {num}
           </button>
@@ -87,13 +87,13 @@ useEffect(() => {
         <div className="w-16 h-16"></div>
         <button
           onClick={() => handlePress("0")}
-          className="w-16 h-16 rounded-full bg-white/5 hover:bg-white/10 text-xl font-bold text-white transition-all active:scale-95 flex items-center justify-center"
+          className="w-16 h-16 rounded-full bg-white/5 hover:bg-white/10 text-xl font-medium tabular-nums text-white transition-[transform,background-color] active:scale-95 flex items-center justify-center"
         >
           0
         </button>
         <button
           onClick={handleDelete}
-          className="w-16 h-16 rounded-full text-zinc-500 hover:text-red-400 transition-all active:scale-95 flex items-center justify-center"
+          className="w-16 h-16 rounded-full text-zinc-500 hover:text-red-400 transition-colors active:scale-95 flex items-center justify-center"
         >
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 9.75L14.25 12m0 0l2.25 2.25M14.25 12l2.25-2.25M14.25 12L12 14.25m-2.58 4.92l-6.375-6.375a1.125 1.125 0 010-1.59L9.42 4.83c.211-.211.498-.33.795-.33H19.5a2.25 2.25 0 012.25 2.25v10.5a2.25 2.25 0 01-2.25 2.25h-9.285a1.125 1.125 0 01-.795-.33z" />
@@ -102,9 +102,9 @@ useEffect(() => {
       </div>
       <button
         onClick={onForgot}
-        className="mt-12 text-xs text-zinc-500 hover:text-indigo-500 tracking-widest uppercase font-bold transition-colors"
+        className="mt-12 text-xs text-zinc-400 hover:text-indigo-400 font-medium transition-colors"
       >
-        Lupa PIN? (Logout)
+        Lupa PIN? (Keluar)
       </button>
       <style>{`@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } } .animate-shake { animation: shake 0.3s ease-in-out; }`}</style>
     </div>
@@ -379,7 +379,7 @@ const App: React.FC = () => {
       setIsEditorOpen(false);
     } catch (err: any) {
       console.error("Gagal menyimpan catatan:", err);
-      alert("❌ Gagal menyimpan: " + (err.message || "Terjadi kesalahan database"));
+      alert("Gagal menyimpan: " + (err.message || "Terjadi kesalahan database"));
     } finally {
       setIsLoading(false);
     }
@@ -396,7 +396,7 @@ const App: React.FC = () => {
         if (error) throw error;
         setNotes(prev => prev.filter(n => n.id !== id));
       } catch (err: any) {
-        alert("❌ Gagal menghapus: " + err.message);
+        alert("Gagal menghapus: " + err.message);
       }
     }
   };
@@ -438,11 +438,11 @@ const App: React.FC = () => {
         }));
 
         setNotes(prev => [...mappedInserted, ...prev]);
-        alert(`✅ Berhasil mengimpor ${mappedInserted.length} catatan!`);
+        alert(`Berhasil mengimpor ${mappedInserted.length} catatan!`);
       }
     } catch (err: any) {
       console.error("Gagal mengimpor catatan:", err);
-      alert("❌ Gagal mengimpor catatan: " + (err.message || "Kesalahan database"));
+      alert("Gagal mengimpor catatan: " + (err.message || "Kesalahan database"));
     } finally {
       setIsLoading(false);
     }
@@ -457,7 +457,7 @@ const App: React.FC = () => {
         if (entered === currentUser.pin) {
           setIsPasswordVaultOpen(true);
         } else if (entered !== null) {
-          alert('⚠️ Incorrect PIN!');
+          alert('Incorrect PIN!');
         }
       } else {
         setIsPasswordVaultOpen(true);
@@ -498,14 +498,14 @@ const App: React.FC = () => {
       <div className="flex h-screen items-center justify-center bg-zinc-950 text-white">
         <div className="flex flex-col items-center gap-4">
           <div className="w-12 h-12 border-4 border-indigo-500/20 border-t-indigo-500 rounded-full animate-spin"></div>
-          <p className="text-xs font-bold tracking-widest text-zinc-500 uppercase italic">NoteKita: Memulihkan Sesi...</p>
+          <p className="text-xs font-semibold tracking-normal text-zinc-500 uppercase italic">NoteKita: Memulihkan Sesi...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className={`min-h-screen transition-colors duration-300 ${theme === 'dark' ? 'bg-zinc-950 text-zinc-100' : 'bg-slate-50 text-slate-900'}`}>
+    <div className={`min-h-screen transition-colors duration-300 ${theme === 'dark' ? 'bg-zinc-950 text-zinc-100' : 'bg-stone-50 text-stone-900'}`}>
       
       {isLocked && appPin && !hasUnlockedSession && (
         <LockScreen
@@ -516,7 +516,7 @@ const App: React.FC = () => {
       )}
 
       {/* Header */}
-      <header className="sticky top-0 z-40 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md border-b border-slate-200 dark:border-zinc-800 transition-colors duration-300">
+      <header className="sticky top-0 z-40 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md border-b border-stone-200 dark:border-zinc-800 transition-colors duration-300">
         <div className="max-w-6xl mx-auto px-4 h-16 md:h-20 flex items-center justify-between gap-2">
           {/* Logo & Branding */}
           <div className="flex items-center space-x-2 shrink-0">
@@ -528,16 +528,16 @@ const App: React.FC = () => {
               </svg>
             </div>
             <div className="flex flex-col">
-              <h1 className="text-lg md:text-xl font-bold font-serif italic tracking-tight leading-none text-slate-900 dark:text-white">NoteKita</h1>
-              <p className="hidden sm:block text-[9px] md:text-[10px] uppercase font-bold tracking-[0.2em] text-slate-400 dark:text-zinc-500">Shared space ❤️</p>
+              <h1 className="text-lg md:text-xl font-semibold font-serif italic tracking-tight leading-none text-stone-900 dark:text-white">NoteKita</h1>
+              <p className="hidden sm:block text-[11px] font-medium text-stone-500 dark:text-zinc-400">Shared space ❤️</p>
             </div>
           </div>
 
           {/* Tools & Auth */}
           <div className="flex items-center space-x-1 md:space-x-3">
             {/* Desktop Search */}
-            <div className="hidden md:flex bg-slate-100 dark:bg-zinc-900 rounded-full px-4 py-2 items-center border border-transparent focus-within:border-indigo-500 transition-all">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4 text-slate-400 dark:text-zinc-500 mr-2">
+            <div className="hidden md:flex bg-stone-100 dark:bg-zinc-900 rounded-full px-4 py-2 items-center border border-transparent focus-within:border-indigo-500 transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4 text-stone-400 dark:text-zinc-500 mr-2">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
               </svg>
               <input 
@@ -545,14 +545,14 @@ const App: React.FC = () => {
                 placeholder="Search notes..." 
                 value={searchQuery}
                 onChange={(e) => handleSearchInput(e.target.value)}
-                className="bg-transparent text-xs focus:outline-none w-32 lg:w-48 text-slate-800 dark:text-zinc-200 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
+                className="bg-transparent text-xs focus:outline-none w-32 lg:w-48 text-stone-800 dark:text-zinc-200 placeholder:text-stone-400 dark:placeholder:text-zinc-500"
               />
             </div>
             
             <div className="flex items-center space-x-0.5 md:space-x-1">
               <button 
                 onClick={() => setIsCalendarOpen(true)}
-                className="p-2 text-slate-500 dark:text-zinc-400 hover:text-indigo-500 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-zinc-900 rounded-xl transition-all"
+                className="p-2 text-stone-500 dark:text-zinc-400 hover:text-indigo-500 dark:hover:text-indigo-400 hover:bg-stone-100 dark:hover:bg-zinc-900 rounded-xl transition-colors"
                 title="Calendar"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 md:w-5.5 md:h-5.5">
@@ -564,7 +564,7 @@ const App: React.FC = () => {
               
               <button 
                 onClick={() => currentUser ? setIsSettingsModalOpen(true) : setIsAuthModalOpen(true)}
-                className="p-2 text-slate-500 dark:text-zinc-400 hover:text-indigo-500 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-zinc-900 rounded-xl transition-all"
+                className="p-2 text-stone-500 dark:text-zinc-400 hover:text-indigo-500 dark:hover:text-indigo-400 hover:bg-stone-100 dark:hover:bg-zinc-900 rounded-xl transition-colors"
                 title="Settings"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 md:w-5.5 md:h-5.5">
@@ -578,7 +578,7 @@ const App: React.FC = () => {
               {/* Sembunyikan + New Note di header pada mobile karena sudah ada FAB */}
               <button 
                 onClick={() => setIsEditorOpen(true)}
-                className="hidden sm:flex bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-bold shadow-lg shadow-indigo-600/20 hover:scale-105 active:scale-95 transition-all shrink-0"
+                className="hidden sm:flex bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-lg shadow-indigo-600/20 hover:scale-105 active:scale-95 transition-colors shrink-0"
               >
                 + New Note
               </button>
@@ -586,7 +586,7 @@ const App: React.FC = () => {
               {!currentUser ? (
                 <button 
                   onClick={() => setIsAuthModalOpen(true)}
-                  className="p-2 bg-slate-100 dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 rounded-xl hover:text-indigo-500 dark:hover:text-indigo-400 transition-all border border-transparent dark:border-zinc-800"
+                  className="p-2 bg-stone-100 dark:bg-zinc-900 text-stone-600 dark:text-zinc-400 rounded-xl hover:text-indigo-500 dark:hover:text-indigo-400 transition-colors border border-transparent dark:border-zinc-800"
                   title="Sign in / Register"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 md:w-6 md:h-6">
@@ -594,7 +594,7 @@ const App: React.FC = () => {
                   </svg>
                 </button>
               ) : (
-                <div className="w-9 h-9 md:w-10 md:h-10 bg-slate-100 dark:bg-zinc-900 rounded-xl flex items-center justify-center text-indigo-500 font-bold border border-slate-200 dark:border-zinc-800 text-sm md:text-base shrink-0">
+                <div className="w-9 h-9 md:w-10 md:h-10 bg-stone-100 dark:bg-zinc-900 rounded-xl flex items-center justify-center text-indigo-500 font-semibold border border-stone-200 dark:border-zinc-800 text-sm md:text-base shrink-0">
                   {currentUser.username.charAt(0).toUpperCase()}
                 </div>
               )}
@@ -610,8 +610,8 @@ const App: React.FC = () => {
         <div className="flex flex-col space-y-4 mb-8">
           {/* Mobile Search Bar - Muncul hanya di layar kecil */}
           <div className="md:hidden mb-2">
-            <div className="flex bg-white dark:bg-zinc-900 rounded-2xl px-4 py-3 items-center border border-slate-200 dark:border-zinc-800 shadow-sm focus-within:ring-2 focus-within:ring-indigo-500 transition-all">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 text-slate-400 dark:text-zinc-500 mr-3">
+            <div className="flex bg-white dark:bg-zinc-900 rounded-2xl px-4 py-3 items-center border border-stone-200 dark:border-zinc-800 shadow-sm focus-within:ring-2 focus-within:ring-indigo-500 transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 text-stone-400 dark:text-zinc-500 mr-3">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
               </svg>
               <input 
@@ -619,7 +619,7 @@ const App: React.FC = () => {
                 placeholder="Search notes..." 
                 value={searchQuery}
                 onChange={(e) => handleSearchInput(e.target.value)}
-                className="bg-transparent text-sm focus:outline-none flex-1 text-slate-800 dark:text-zinc-200 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
+                className="bg-transparent text-sm focus:outline-none flex-1 text-stone-800 dark:text-zinc-200 placeholder:text-stone-400 dark:placeholder:text-zinc-500"
               />
             </div>
           </div>
@@ -628,10 +628,10 @@ const App: React.FC = () => {
             <div className="flex flex-wrap md:flex-nowrap gap-2 md:space-x-2">
               <button
                 onClick={() => setFilter('All')}
-                className={`whitespace-nowrap px-3 py-1.5 md:px-5 md:py-2 rounded-full text-[10px] md:text-xs font-semibold transition-all ${
+                className={`whitespace-nowrap px-3 py-1.5 md:px-5 md:py-2 rounded-full text-[10px] md:text-xs font-semibold transition-colors ${
                   filter === 'All'
-                    ? 'bg-slate-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-sm'
-                    : 'bg-white text-slate-600 border border-slate-200 dark:bg-zinc-900 dark:text-zinc-400 dark:border-zinc-800 hover:border-slate-300 dark:hover:border-zinc-700'
+                    ? 'bg-stone-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-sm'
+                    : 'bg-white text-stone-600 border border-stone-200 dark:bg-zinc-900 dark:text-zinc-400 dark:border-zinc-800 hover:border-stone-300 dark:hover:border-zinc-700'
                 }`}
               >
                 All
@@ -640,10 +640,10 @@ const App: React.FC = () => {
                 <button
                   key={cat.id}
                   onClick={() => setFilter(cat.name)}
-                  className={`whitespace-nowrap px-3 py-1.5 md:px-5 md:py-2 rounded-full text-[10px] md:text-xs font-semibold transition-all ${
+                  className={`whitespace-nowrap px-3 py-1.5 md:px-5 md:py-2 rounded-full text-[10px] md:text-xs font-semibold transition-colors ${
                     filter === cat.name
-                      ? 'bg-slate-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-sm'
-                      : 'bg-white text-slate-600 border border-slate-200 dark:bg-zinc-900 dark:text-zinc-400 dark:border-zinc-800 hover:border-slate-300 dark:hover:border-zinc-700'
+                      ? 'bg-stone-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-sm'
+                      : 'bg-white text-stone-600 border border-stone-200 dark:bg-zinc-900 dark:text-zinc-400 dark:border-zinc-800 hover:border-stone-300 dark:hover:border-zinc-700'
                   }`}
                 >
                   {cat.name}
@@ -652,12 +652,12 @@ const App: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-slate-200/80 dark:border-zinc-800">
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-stone-200/80 dark:border-zinc-800">
             <div className="flex items-center space-x-4">
-              <div className="flex bg-white dark:bg-zinc-900 rounded-xl p-1 border border-slate-200 dark:border-zinc-800 shadow-sm">
+              <div className="flex bg-white dark:bg-zinc-900 rounded-xl p-1 border border-stone-200 dark:border-zinc-800 shadow-sm">
                 <button 
                   onClick={() => setViewMode('grid')}
-                  className={`p-1.5 rounded-lg transition-all ${viewMode === 'grid' ? 'bg-slate-100 dark:bg-zinc-800 text-indigo-600 dark:text-indigo-400' : 'text-slate-400 hover:text-slate-600 dark:hover:text-zinc-300'}`}
+                  className={`p-1.5 rounded-lg transition-colors ${viewMode === 'grid' ? 'bg-stone-100 dark:bg-zinc-800 text-indigo-600 dark:text-indigo-400' : 'text-stone-400 hover:text-stone-600 dark:hover:text-zinc-300'}`}
                   title="Grid View"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
@@ -666,7 +666,7 @@ const App: React.FC = () => {
                 </button>
                 <button 
                   onClick={() => setViewMode('list')}
-                  className={`p-1.5 rounded-lg transition-all ${viewMode === 'list' ? 'bg-slate-100 dark:bg-zinc-800 text-indigo-600 dark:text-indigo-400' : 'text-slate-400 hover:text-slate-600 dark:hover:text-zinc-300'}`}
+                  className={`p-1.5 rounded-lg transition-colors ${viewMode === 'list' ? 'bg-stone-100 dark:bg-zinc-800 text-indigo-600 dark:text-indigo-400' : 'text-stone-400 hover:text-stone-600 dark:hover:text-zinc-300'}`}
                   title="List View"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
@@ -675,19 +675,19 @@ const App: React.FC = () => {
                 </button>
               </div>
 
-              <div className="flex items-center space-x-2 bg-white dark:bg-zinc-900 rounded-xl px-3 py-1.5 border border-slate-200 dark:border-zinc-800 shadow-sm">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500">Sort:</span>
+              <div className="flex items-center space-x-2 bg-white dark:bg-zinc-900 rounded-xl px-3 py-1.5 border border-stone-200 dark:border-zinc-800 shadow-sm">
+                <span className="text-[10px] font-semibold uppercase tracking-normal text-stone-400 dark:text-zinc-500">Sort:</span>
                 <select 
                   value={sortBy} 
                   onChange={(e) => setSortBy(e.target.value as SortBy)}
-                  className="bg-transparent text-xs font-semibold focus:outline-none text-slate-700 dark:text-zinc-200 cursor-pointer"
+                  className="bg-transparent text-xs font-semibold focus:outline-none text-stone-700 dark:text-zinc-200 cursor-pointer"
                 >
-                  <option value="date" className="bg-white dark:bg-zinc-900 text-slate-800 dark:text-zinc-200">Date</option>
-                  <option value="title" className="bg-white dark:bg-zinc-900 text-slate-800 dark:text-zinc-200">Title</option>
+                  <option value="date" className="bg-white dark:bg-zinc-900 text-stone-800 dark:text-zinc-200">Date</option>
+                  <option value="title" className="bg-white dark:bg-zinc-900 text-stone-800 dark:text-zinc-200">Title</option>
                 </select>
                 <button 
                   onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
-                  className="p-1 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded text-slate-500 dark:text-zinc-400 transition-colors"
+                  className="p-1 hover:bg-stone-100 dark:hover:bg-zinc-800 rounded text-stone-500 dark:text-zinc-400 transition-colors"
                   title={sortOrder === 'desc' ? 'Descending' : 'Ascending'}
                 >
                   {sortOrder === 'desc' ? (
@@ -707,7 +707,7 @@ const App: React.FC = () => {
 
         {dateFilter && (
           <div className="mb-6 flex items-center justify-between bg-indigo-50 dark:bg-indigo-950/40 px-4 py-2 rounded-xl border border-indigo-100 dark:border-indigo-900/50">
-            <div className="flex items-center text-xs font-bold text-indigo-600 dark:text-indigo-400">
+            <div className="flex items-center text-xs font-semibold text-indigo-600 dark:text-indigo-400">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4 mr-2">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5m-9-6h.008v.008H12v-.008zM12 15h.008v.008H12V15zm0 2.25h.008v.008H12v-.008zM9.75 15h.008v.008H9.75V15zm0 2.25h.008v.008H9.75v-.008zM7.5 15h.008v.008H7.5V15zm0 2.25h.008v.008H7.5v-.008zm6.75-4.5h.008v.008h-.008v-.008zm0 2.25h.008v.008h-.008V15zm0 2.25h.008v.008h-.008v-.008zm2.25-4.5h.008v.008H16.5v-.008zm0 2.25h.008v.008H16.5V15z" />
               </svg>
@@ -715,7 +715,7 @@ const App: React.FC = () => {
             </div>
             <button 
               onClick={() => setDateFilter(null)}
-              className="text-[10px] uppercase font-bold tracking-widest text-indigo-500 hover:text-indigo-400"
+              className="text-[10px] uppercase font-semibold tracking-normal text-indigo-500 hover:text-indigo-400"
             >
               Clear Filter
             </button>
@@ -738,16 +738,16 @@ const App: React.FC = () => {
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center py-24 text-center">
-            <div className="w-24 h-24 bg-slate-100 dark:bg-zinc-900 rounded-full flex items-center justify-center mb-6 text-slate-300 dark:text-zinc-600 border border-slate-200/60 dark:border-zinc-800 shadow-sm">
+            <div className="w-24 h-24 bg-stone-100 dark:bg-zinc-900 rounded-full flex items-center justify-center mb-6 text-stone-300 dark:text-zinc-600 border border-stone-200/60 dark:border-zinc-800 shadow-sm">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1} stroke="currentColor" className="w-12 h-12">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 7.5h1.5m-1.5 3h1.5m-7.5 3h7.5m-7.5 3h7.5m3-9h3.375c.621 0 1.125.504 1.125 1.125V18a2.25 2.25 0 01-2.25 2.25M16.5 7.5V18a2.25 2.25 0 002.25 2.25M16.5 7.5V4.875c0-.621-.504-1.125-1.125-1.125H4.125C3.504 3.75 3 4.254 3 4.875V18a2.25 2.25 0 002.25 2.25h13.5M6 7.5h3v3H6v-3z" />
               </svg>
             </div>
-            <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">No notes yet</h3>
-            <p className="text-slate-400 dark:text-zinc-500 max-w-xs text-sm">Start sharing important information, passwords, or to-do lists together.</p>
+            <h3 className="text-xl font-semibold text-stone-900 dark:text-white mb-2">No notes yet</h3>
+            <p className="text-stone-400 dark:text-zinc-500 max-w-xs text-sm">Start sharing important information, passwords, or to-do lists together.</p>
             <button 
               onClick={() => setIsEditorOpen(true)}
-              className="mt-8 text-indigo-500 dark:text-indigo-400 font-bold hover:underline"
+              className="mt-8 text-indigo-500 dark:text-indigo-400 font-semibold hover:underline"
             >
               Create first note →
             </button>
@@ -807,7 +807,7 @@ const App: React.FC = () => {
       {/* Floating Action Button */}
       <button 
         onClick={() => setIsEditorOpen(true)}
-        className="md:hidden fixed bottom-6 right-6 w-14 h-14 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-full shadow-2xl flex items-center justify-center z-40 active:scale-95 transition-transform"
+        className="md:hidden fixed bottom-6 right-6 w-14 h-14 bg-stone-900 dark:bg-white text-white dark:text-stone-900 rounded-full shadow-2xl flex items-center justify-center z-40 active:scale-95 transition-transform"
       >
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-6 h-6">
           <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
