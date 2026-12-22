@@ -505,7 +505,7 @@ const App: React.FC = () => {
   }
 
   return (
-    <div className={`min-h-screen transition-colors duration-300 ${theme === 'dark' ? 'bg-zinc-950 text-zinc-100' : 'bg-stone-50 text-stone-900'}`}>
+    <div className={`min-h-screen w-full overflow-x-clip transition-colors duration-300 ${theme === 'dark' ? 'bg-zinc-950 text-zinc-100' : 'bg-stone-50 text-stone-900'}`}>
       
       {isLocked && appPin && !hasUnlockedSession && (
         <LockScreen
@@ -517,9 +517,9 @@ const App: React.FC = () => {
 
       {/* Header */}
       <header className="sticky top-0 z-40 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md border-b border-stone-200 dark:border-zinc-800 transition-colors duration-300">
-        <div className="max-w-6xl mx-auto px-4 h-16 md:h-20 flex items-center justify-between gap-2">
+        <div className="max-w-6xl mx-auto px-3 sm:px-4 h-16 md:h-20 flex items-center justify-between gap-1.5 sm:gap-2 min-w-0">
           {/* Logo & Branding */}
-          <div className="flex items-center space-x-2 shrink-0">
+          <div className="flex items-center space-x-2 min-w-0 shrink">
             <div className="w-9 h-9 md:w-10 md:h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white shadow-lg shadow-indigo-500/30">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 md:w-6 md:h-6">
                 <path d="M11.644 1.59a.75.75 0 01.712 0l9.75 5.25a.75.75 0 010 1.32l-9.75 5.25a.75.75 0 01-.712 0l-9.75-5.25a.75.75 0 010-1.32l9.75-5.25z" />
@@ -527,14 +527,14 @@ const App: React.FC = () => {
                 <path d="M3.265 14.352l7.668 4.129a1.25 1.25 0 001.134 0l7.668-4.13 1.37.739a.75.75 0 010 1.32l-9.75 5.25a.75.75 0 01-.712 0l-9.75-5.25a.75.75 0 010-1.32l1.37-.738z" />
               </svg>
             </div>
-            <div className="flex flex-col">
-              <h1 className="text-lg md:text-xl font-semibold font-serif italic tracking-tight leading-none text-stone-900 dark:text-white">NoteKita</h1>
+            <div className="flex flex-col min-w-0">
+              <h1 className="text-base sm:text-lg md:text-xl font-semibold font-serif italic tracking-tight leading-none text-stone-900 dark:text-white truncate">NoteKita</h1>
               <p className="hidden sm:block text-[11px] font-medium text-stone-500 dark:text-zinc-400">Shared space ❤️</p>
             </div>
           </div>
 
           {/* Tools & Auth */}
-          <div className="flex items-center space-x-1 md:space-x-3">
+          <div className="flex items-center space-x-1 md:space-x-3 shrink-0">
             {/* Desktop Search */}
             <div className="hidden md:flex bg-stone-100 dark:bg-zinc-900 rounded-full px-4 py-2 items-center border border-transparent focus-within:border-indigo-500 transition-colors">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4 text-stone-400 dark:text-zinc-500 mr-2">
@@ -604,7 +604,7 @@ const App: React.FC = () => {
       </header>
 
       {/* Main Content */}
-      <main className="max-w-6xl mx-auto px-4 py-8">
+      <main className="max-w-6xl mx-auto px-3 sm:px-4 py-6 sm:py-8 w-full min-w-0">
         
         {/* Categories Bar & Controls */}
         <div className="flex flex-col space-y-4 mb-8">
@@ -624,8 +624,8 @@ const App: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 md:justify-between md:overflow-x-auto md:no-scrollbar md:pb-2 md:-mx-4 md:px-4 lg:mx-0 lg:px-0">
-            <div className="flex flex-wrap md:flex-nowrap gap-2 md:space-x-2">
+          <div className="flex flex-wrap items-center gap-2 max-w-full min-w-0 md:justify-between md:overflow-x-auto md:no-scrollbar md:pb-2">
+            <div className="flex flex-wrap md:flex-nowrap gap-2 md:space-x-2 max-w-full">
               <button
                 onClick={() => setFilter('All')}
                 className={`whitespace-nowrap px-3 py-1.5 md:px-5 md:py-2 rounded-full text-[10px] md:text-xs font-semibold transition-colors ${
@@ -706,7 +706,7 @@ const App: React.FC = () => {
         </div>
 
         {dateFilter && (
-          <div className="mb-6 flex items-center justify-between bg-indigo-50 dark:bg-indigo-950/40 px-4 py-2 rounded-xl border border-indigo-100 dark:border-indigo-900/50">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-2 bg-indigo-50 dark:bg-indigo-950/40 px-4 py-2 rounded-xl border border-indigo-100 dark:border-indigo-900/50">
             <div className="flex items-center text-xs font-semibold text-indigo-600 dark:text-indigo-400">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4 mr-2">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5m-9-6h.008v.008H12v-.008zM12 15h.008v.008H12V15zm0 2.25h.008v.008H12v-.008zM9.75 15h.008v.008H9.75V15zm0 2.25h.008v.008H9.75v-.008zM7.5 15h.008v.008H7.5V15zm0 2.25h.008v.008H7.5v-.008zm6.75-4.5h.008v.008h-.008v-.008zm0 2.25h.008v.008h-.008V15zm0 2.25h.008v.008h-.008v-.008zm2.25-4.5h.008v.008H16.5v-.008zm0 2.25h.008v.008H16.5V15z" />
@@ -724,7 +724,7 @@ const App: React.FC = () => {
 
         {/* Notes Grid/List */}
         {filteredNotes.length > 0 ? (
-          <div className={viewMode === 'grid' ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" : "flex flex-col space-y-3"}>
+          <div className={viewMode === 'grid' ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 w-full min-w-0" : "flex flex-col space-y-3 w-full min-w-0"}>
             {filteredNotes.map((note) => (
               <NoteCard
                 key={note.id}

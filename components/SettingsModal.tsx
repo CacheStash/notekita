@@ -228,7 +228,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/40 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="bg-white dark:bg-zinc-900 w-full max-w-md rounded-2xl shadow-2xl border border-stone-200 dark:border-zinc-800 overflow-hidden flex flex-col max-h-[90vh]">
-        <div className="p-8 space-y-6 overflow-y-auto custom-scrollbar">
+        <div className="p-5 sm:p-8 space-y-6 overflow-y-auto overflow-x-hidden custom-scrollbar min-w-0">
           <div className="flex justify-between items-center">
             <h2 className="text-2xl font-serif font-semibold italic dark:text-white">Pengaturan</h2>
             <button onClick={onClose} className="p-1 hover:bg-stone-100 dark:hover:bg-zinc-800 rounded-full transition-colors">
@@ -262,7 +262,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 value={newCatName}
                 onChange={(e) => setNewCatName(e.target.value)}
                 placeholder="Kategori baru..."
-                className="flex-1 bg-stone-50 dark:bg-zinc-800 border border-stone-200 dark:border-zinc-700 rounded-xl px-4 py-2 text-xs focus:outline-none dark:text-white"
+                className="flex-1 min-w-0 bg-stone-50 dark:bg-zinc-800 border border-stone-200 dark:border-zinc-700 rounded-xl px-4 py-2 text-xs focus:outline-none dark:text-white"
               />
               <button 
                 onClick={handleAddCategory}
@@ -277,14 +277,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <hr className="border-stone-100 dark:border-zinc-800" />
 
           {/* Section: Sensor Global */}
-          <div className="flex items-center justify-between bg-stone-50 dark:bg-zinc-800/50 p-4 rounded-2xl border border-stone-100 dark:border-zinc-800">
-            <div>
+          <div className="flex items-center justify-between gap-3 bg-stone-50 dark:bg-zinc-800/50 p-4 rounded-2xl border border-stone-100 dark:border-zinc-800">
+            <div className="min-w-0">
               <h3 className="text-sm font-semibold dark:text-white">Sensor Konten Global</h3>
               <p className="text-[10px] text-stone-500 uppercase font-semibold tracking-tighter">Sembunyikan isi semua catatan</p>
             </div>
             <button 
               onClick={() => setIsContentHidden(!isContentHidden)}
-              className={`w-10 h-5 rounded-full transition-colors relative ${isContentHidden ? 'bg-indigo-600' : 'bg-stone-300 dark:bg-zinc-700'}`}
+              className={`w-10 h-5 rounded-full transition-colors relative shrink-0 ${isContentHidden ? 'bg-indigo-600' : 'bg-stone-300 dark:bg-zinc-700'}`}
             >
               <div className={`absolute top-1 w-3 h-3 bg-white rounded-full transition-colors ${isContentHidden ? 'right-1' : 'left-1'}`} />
             </button>
@@ -292,11 +292,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
           {/* Section: PIN Keamanan */}
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-3">
               <h3 className="text-sm font-semibold dark:text-white">Keamanan PIN (6 Digit)</h3>
               <button 
                 onClick={() => setIsPinEnabled(!isPinEnabled)}
-                className={`w-10 h-5 rounded-full transition-colors relative ${isPinEnabled ? 'bg-indigo-600' : 'bg-stone-300'}`}
+                className={`w-10 h-5 rounded-full transition-colors relative shrink-0 ${isPinEnabled ? 'bg-indigo-600' : 'bg-stone-300'}`}
               >
                 <div className={`absolute top-1 w-3 h-3 bg-white rounded-full transition-colors ${isPinEnabled ? 'right-1' : 'left-1'}`} />
               </button>

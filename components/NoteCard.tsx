@@ -78,31 +78,31 @@ export const NoteCard: React.FC<NoteCardProps> = ({ note, user, viewMode = 'grid
   };
 
   return (
-    <div className={`group bg-white dark:bg-zinc-900 rounded-2xl border border-stone-200 dark:border-zinc-800 p-6 flex flex-col transition-colors duration-300 hover:shadow-xl relative ${viewMode === 'list' ? 'flex-row items-center py-4' : 'space-y-4'}`}>
+    <div className={`group bg-white dark:bg-zinc-900 rounded-2xl border border-stone-200 dark:border-zinc-800 p-4 sm:p-6 flex transition-colors duration-300 hover:shadow-xl relative min-w-0 overflow-hidden ${viewMode === 'list' ? 'flex-row items-center py-4' : 'flex-col space-y-4'}`}>
       
       {/* UI Toast Pop-out */}
       {showToast && (
-        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-[50] bg-emerald-500 text-white px-4 py-1.5 rounded-full text-[10px] font-semibold shadow-lg animate-in fade-in zoom-in slide-in-from-top-2 duration-300">
+        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-[50] bg-emerald-500 text-white px-4 py-1.5 rounded-full text-[10px] font-semibold shadow-lg animate-in fade-in zoom-in slide-in-from-top-2 duration-300 whitespace-nowrap">
           Disalin ke clipboard
         </div>
       )}
 
-      <div className="flex-1">
-        <div className="flex flex-col space-y-2">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-1.5">
-              <span className={`text-[10px] font-semibold uppercase tracking-normal px-2 py-1 rounded-lg ${getCategoryColor(note.category)}`}>
+      <div className="flex-1 min-w-0">
+        <div className="flex flex-col space-y-2 min-w-0">
+          <div className="flex items-center justify-between gap-2 min-w-0">
+            <div className="flex items-center space-x-1.5 min-w-0">
+              <span className={`text-[10px] font-semibold uppercase tracking-normal px-2 py-1 rounded-lg truncate max-w-[140px] sm:max-w-none ${getCategoryColor(note.category)}`}>
                 {note.category}
               </span>
               {(isPassCategory || note.isPrivate) && (
-                <span title="Protected Note" className="text-red-500 dark:text-red-400">
+                <span title="Protected Note" className="text-red-500 dark:text-red-400 shrink-0">
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3.5 h-3.5">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
                   </svg>
                 </span>
               )}
             </div>
-            <div className="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
+            <div className="flex items-center space-x-0.5 sm:space-x-1 shrink-0 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
               <button onClick={() => ensureUnlocked(handleCopy)} className="p-2 text-stone-400 hover:text-emerald-500 rounded-xl transition-colors" title="Copy Content">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75" />
@@ -116,9 +116,9 @@ export const NoteCard: React.FC<NoteCardProps> = ({ note, user, viewMode = 'grid
               </button>
             </div>
           </div>
-          <h3 className="text-lg font-semibold font-serif dark:text-white line-clamp-1">{note.title}</h3>
+          <h3 className="text-lg font-semibold font-serif dark:text-white line-clamp-1 break-words [overflow-wrap:anywhere]">{note.title}</h3>
           
-          <div className="flex items-center justify-between mt-1">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mt-1">
             <p className="text-[9px] text-stone-400 dark:text-zinc-500 uppercase font-semibold tracking-tighter">
               Created: {new Date(note.createdAt).toLocaleDateString('en-US')}
             </p>
@@ -129,7 +129,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({ note, user, viewMode = 'grid
         </div>
 
         <div className="relative mt-3 border-t border-stone-50 dark:border-zinc-800 pt-2">
-          <p className={`text-sm text-stone-600 dark:text-zinc-400 transition-colors duration-300 ${!showSensitive ? 'blur-md select-none opacity-50' : ''} ${viewMode === 'grid' ? 'line-clamp-4' : 'line-clamp-1'}`}>
+          <p className={`text-sm text-stone-600 dark:text-zinc-400 break-words [overflow-wrap:anywhere] transition-colors duration-300 ${!showSensitive ? 'blur-md select-none opacity-50' : ''} ${viewMode === 'grid' ? 'line-clamp-4' : 'line-clamp-1'}`}>
             {!showSensitive ? 'Protected content. Click eye icon to reveal.' : note.content}
           </p>
           <button 

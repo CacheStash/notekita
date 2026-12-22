@@ -272,8 +272,8 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/40 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="bg-white dark:bg-zinc-900 w-full max-w-2xl rounded-2xl shadow-2xl border border-stone-200 dark:border-zinc-800 overflow-hidden flex flex-col max-h-[90vh]">
-        <form onSubmit={handleSave} className="p-8 flex flex-col h-full overflow-hidden">
-          <div className="flex justify-between items-center mb-6 shrink-0">
+        <form onSubmit={handleSave} className="p-5 sm:p-8 flex flex-col h-full overflow-hidden min-w-0">
+          <div className="flex justify-between items-center gap-2 mb-6 shrink-0">
             <div className="flex items-center space-x-3">
               <h2 className="text-xl font-serif font-semibold italic dark:text-white">
                 {note ? 'Sunting' : 'Baru'}
@@ -304,7 +304,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({
           </div>
 
           {/* pb-40 memastikan block terakhir bisa di-scroll sampai ke atas modal */}
-          <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar space-y-6 pb-40">
+          <div className="flex-1 overflow-y-auto overflow-x-hidden min-w-0 pr-1 sm:pr-2 custom-scrollbar space-y-6 pb-40">
             <input 
               type="text" 
               placeholder="Judul Catatan..." 
@@ -381,7 +381,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({
                   value={newCatName} 
                   onChange={(e) => setNewCatName(e.target.value)} 
                   placeholder="New category name..." 
-                  className="flex-1 bg-stone-50 dark:bg-zinc-800 border border-stone-100 dark:border-zinc-700 rounded-xl px-4 py-2 text-xs focus:outline-none dark:text-white" 
+                  className="flex-1 min-w-0 bg-stone-50 dark:bg-zinc-800 border border-stone-100 dark:border-zinc-700 rounded-xl px-4 py-2 text-xs focus:outline-none dark:text-white" 
                 />
                 <button 
                   type="button" 

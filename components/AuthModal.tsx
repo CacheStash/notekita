@@ -73,7 +73,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onLogin, onClose }) => {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/40 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="bg-white dark:bg-zinc-900 w-full max-w-md rounded-2xl shadow-2xl border border-stone-200 dark:border-zinc-800 overflow-hidden">
-        <div className="p-8">
+        <div className="p-5 sm:p-8">
           <div className="flex justify-between items-center mb-6">
             <h2 className="text-2xl font-serif font-semibold italic dark:text-white">
               {isLogin ? 'Masuk ke NoteKita' : 'Daftar Akun Baru'}

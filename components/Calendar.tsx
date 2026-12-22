@@ -39,7 +39,7 @@ export const Calendar: React.FC<CalendarProps> = ({ notes, onSelectDate, onClose
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/40 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="bg-white dark:bg-zinc-900 w-full max-w-md rounded-2xl shadow-2xl border border-stone-200 dark:border-zinc-800 overflow-hidden">
-        <div className="p-6">
+        <div className="p-4 sm:p-6">
           <div className="flex justify-between items-center mb-6">
             <h2 className="text-xl font-serif font-semibold italic dark:text-white">Kalender Catatan</h2>
             <button 
@@ -110,7 +110,7 @@ export const Calendar: React.FC<CalendarProps> = ({ notes, onSelectDate, onClose
                     {day}
                   </span>
                   {count > 0 && (
-                    <span className={`absolute top-1 right-1 w-4 h-4 text-[8px] flex items-center justify-center rounded-full font-semibold ${
+                    <span className={`absolute top-0.5 right-0.5 sm:top-1 sm:right-1 w-3.5 h-3.5 sm:w-4 sm:h-4 text-[8px] flex items-center justify-center rounded-full font-semibold ${
                       isSelected ? 'bg-white text-indigo-600' : 'bg-indigo-600 text-white'
                     }`}>
                       {count}

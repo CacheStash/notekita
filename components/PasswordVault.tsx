@@ -603,7 +603,7 @@ export const PasswordVault: React.FC<PasswordVaultProps> = ({ user, onClose }) =
   const strength = calculateStrength(generatedPassword);
 
   return (
-    <div className="fixed inset-0 z-50 bg-stone-50 dark:bg-zinc-950 text-stone-900 dark:text-zinc-100 flex flex-col overflow-y-auto custom-scrollbar animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 bg-stone-50 dark:bg-zinc-950 text-stone-900 dark:text-zinc-100 flex flex-col overflow-y-auto overflow-x-hidden custom-scrollbar animate-in fade-in duration-200">
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed top-6 left-1/2 -translate-x-1/2 z-[100] bg-stone-900 dark:bg-white text-white dark:text-zinc-900 px-4 py-2 rounded-full text-xs font-semibold shadow-2xl animate-in zoom-in-95 duration-200">
@@ -613,30 +613,30 @@ export const PasswordVault: React.FC<PasswordVaultProps> = ({ user, onClose }) =
 
       {/* Top Navigation Bar */}
       <header className="sticky top-0 z-40 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-md border-b border-stone-200 dark:border-zinc-800 transition-colors">
-        <div className="max-w-6xl mx-auto px-4 h-16 md:h-20 flex items-center justify-between gap-3">
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 bg-rose-600 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-rose-600/30">
+        <div className="max-w-6xl mx-auto px-3 sm:px-4 h-16 md:h-20 flex items-center justify-between gap-2 min-w-0">
+          <div className="flex items-center space-x-2.5 sm:space-x-3 min-w-0 shrink">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 bg-rose-600 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-rose-600/30 shrink-0">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
               </svg>
             </div>
-            <div>
-              <div className="flex items-center space-x-2">
-                <h1 className="text-lg md:text-xl font-semibold font-serif italic tracking-tight">Password Vault</h1>
-                <span className="text-[10px] font-black uppercase tracking-normal px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/50">
+            <div className="min-w-0">
+              <div className="flex items-center space-x-2 min-w-0">
+                <h1 className="text-base sm:text-lg md:text-xl font-semibold font-serif italic tracking-tight truncate">Password Vault</h1>
+                <span className="hidden sm:inline-flex shrink-0 text-[10px] font-black uppercase tracking-normal px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/50">
                   Secret Mode
                 </span>
               </div>
-              <p className="text-[10px] text-stone-400 dark:text-zinc-500 font-medium">
+              <p className="hidden sm:block text-[10px] text-stone-400 dark:text-zinc-500 font-medium truncate">
                 Encrypted credentials, groups & password history
               </p>
             </div>
           </div>
 
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-1.5 sm:space-x-2 shrink-0">
             <button
               onClick={() => setIsGeneratorOpen(true)}
-              className="flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 transition-colors hover:scale-105 active:scale-95 shadow-sm"
+              className="flex items-center space-x-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 transition-colors hover:scale-105 active:scale-95 shadow-sm"
               title="Open Password Generator"
             >
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
@@ -647,17 +647,18 @@ export const PasswordVault: React.FC<PasswordVaultProps> = ({ user, onClose }) =
 
             <button
               onClick={() => setIsAddAccountOpen(true)}
-              className="flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-600/20 transition-colors hover:scale-105 active:scale-95"
+              className="flex items-center space-x-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-600/20 transition-colors hover:scale-105 active:scale-95"
+              title="Add Account"
             >
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
               </svg>
-              <span>Add Account</span>
+              <span className="hidden sm:inline">Add Account</span>
             </button>
 
             <button
               onClick={onClose}
-              className="p-2 text-stone-400 hover:text-stone-600 dark:hover:text-zinc-200 rounded-xl hover:bg-stone-100 dark:hover:bg-zinc-900 transition-colors ml-1"
+              className="p-2 text-stone-400 hover:text-stone-600 dark:hover:text-zinc-200 rounded-xl hover:bg-stone-100 dark:hover:bg-zinc-900 transition-colors"
               title="Back to Notes"
             >
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
@@ -669,7 +670,7 @@ export const PasswordVault: React.FC<PasswordVaultProps> = ({ user, onClose }) =
       </header>
 
       {/* Main Content Area */}
-      <main className="max-w-6xl mx-auto px-4 py-8 w-full flex-1">
+      <main className="max-w-6xl mx-auto px-3 sm:px-4 py-6 sm:py-8 w-full min-w-0 flex-1">
         {/* Search & Stats Bar */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6">
           <div className="relative w-full sm:w-80">
@@ -685,7 +686,7 @@ export const PasswordVault: React.FC<PasswordVaultProps> = ({ user, onClose }) =
             />
           </div>
 
-          <div className="flex items-center space-x-2 text-xs font-semibold text-stone-500 dark:text-zinc-400">
+          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-2 text-xs font-semibold text-stone-500 dark:text-zinc-400">
             <span className="px-3 py-1 bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-full shadow-sm">
               {filteredAccounts.length} of {accounts.length} {accounts.length === 1 ? 'Account' : 'Accounts'}
             </span>
@@ -697,7 +698,7 @@ export const PasswordVault: React.FC<PasswordVaultProps> = ({ user, onClose }) =
         </div>
 
         {/* Group Filter Tabs & Manage Groups Button */}
-        <div className="flex items-center justify-between gap-2 overflow-x-auto pb-4 mb-6 custom-scrollbar">
+        <div className="flex items-center justify-between gap-2 overflow-x-auto max-w-full min-w-0 pb-4 mb-6 custom-scrollbar">
           <div className="flex items-center space-x-1.5 flex-nowrap">
             <button
               onClick={() => setActiveGroup('All')}
@@ -752,7 +753,7 @@ export const PasswordVault: React.FC<PasswordVaultProps> = ({ user, onClose }) =
               return (
                 <div
                   key={account.id}
-                  className="bg-white dark:bg-zinc-900 rounded-2xl border border-stone-200 dark:border-zinc-800 p-6 flex flex-col justify-between shadow-sm hover:shadow-md transition-colors space-y-4 relative group"
+                  className="bg-white dark:bg-zinc-900 rounded-2xl border border-stone-200 dark:border-zinc-800 p-4 sm:p-6 flex flex-col justify-between shadow-sm hover:shadow-md transition-colors space-y-4 relative group min-w-0 overflow-hidden"
                 >
                   {/* Card Header */}
                   <div>
@@ -855,13 +856,13 @@ export const PasswordVault: React.FC<PasswordVaultProps> = ({ user, onClose }) =
                     {/* Add New Password input for this card */}
                     {isAddingPass && (
                       <div className="bg-stone-50 dark:bg-zinc-800/60 p-3 rounded-2xl border border-indigo-100 dark:border-indigo-950/60 space-y-2 animate-in slide-in-from-top-2 duration-150">
-                        <div className="flex items-center space-x-2">
+                        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
                           <input
                             type="text"
                             placeholder="Enter new password..."
                             value={newPassInput}
                             onChange={(e) => setNewPassInput(e.target.value)}
-                            className="flex-1 bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-700 rounded-xl px-3 py-1.5 text-xs text-stone-900 dark:text-white focus:outline-none focus:border-indigo-500 font-mono"
+                            className="flex-1 min-w-[140px] bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-700 rounded-xl px-3 py-1.5 text-xs text-stone-900 dark:text-white focus:outline-none focus:border-indigo-500 font-mono"
                           />
                           <button
                             type="button"
@@ -1001,7 +1002,7 @@ export const PasswordVault: React.FC<PasswordVaultProps> = ({ user, onClose }) =
       {/* Password Generator Modal */}
       {isGeneratorOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/50 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="bg-white dark:bg-zinc-900 w-full max-w-md rounded-2xl shadow-2xl border border-stone-200 dark:border-zinc-800 p-6 space-y-6">
+          <div className="bg-white dark:bg-zinc-900 w-full max-w-md rounded-2xl shadow-2xl border border-stone-200 dark:border-zinc-800 p-5 sm:p-6 space-y-6 max-h-[90vh] overflow-y-auto custom-scrollbar">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-2">
                 <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
@@ -1075,7 +1076,7 @@ export const PasswordVault: React.FC<PasswordVaultProps> = ({ user, onClose }) =
               </div>
 
               {/* Toggles */}
-              <div className="grid grid-cols-2 gap-2 text-xs font-medium">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-medium">
                 <label className="flex items-center space-x-2 p-2.5 rounded-xl border border-stone-200 dark:border-zinc-800 cursor-pointer hover:bg-stone-50 dark:hover:bg-zinc-800/50">
                   <input
                     type="checkbox"
@@ -1404,7 +1405,7 @@ export const PasswordVault: React.FC<PasswordVaultProps> = ({ user, onClose }) =
                 placeholder="New group name (e.g. Gaming, Cloud)..."
                 value={newGroupNameInput}
                 onChange={(e) => setNewGroupNameInput(e.target.value)}
-                className="flex-1 bg-stone-50 dark:bg-zinc-800 border border-stone-200 dark:border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-stone-900 dark:text-white focus:outline-none focus:border-indigo-500"
+                className="flex-1 min-w-0 bg-stone-50 dark:bg-zinc-800 border border-stone-200 dark:border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-stone-900 dark:text-white focus:outline-none focus:border-indigo-500"
               />
               <button
                 type="submit"
@@ -1431,14 +1432,14 @@ export const PasswordVault: React.FC<PasswordVaultProps> = ({ user, onClose }) =
                       className="flex items-center justify-between p-2.5 rounded-2xl bg-stone-50 dark:bg-zinc-800/60 border border-stone-200/70 dark:border-zinc-700/60 transition-colors"
                     >
                       {isEditingThis ? (
-                        <div className="flex items-center space-x-2 flex-1 mr-2">
+                        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 flex-1 min-w-0">
                           <input
                             type="text"
                             value={editingGroupItem.newName}
                             onChange={(e) =>
                               setEditingGroupItem({ ...editingGroupItem, newName: e.target.value })
                             }
-                            className="flex-1 bg-white dark:bg-zinc-900 border border-indigo-400 rounded-lg px-2 py-1 text-xs text-stone-900 dark:text-white font-medium focus:outline-none"
+                            className="flex-1 min-w-[120px] bg-white dark:bg-zinc-900 border border-indigo-400 rounded-lg px-2 py-1 text-xs text-stone-900 dark:text-white font-medium focus:outline-none"
                             autoFocus
                           />
                           <button
