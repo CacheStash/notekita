@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { Note, User, ViewMode } from '../types';
+import React, { useState, useEffect, useMemo } from 'react';
+import { Note, NoteSection, User, ViewMode } from '../types';
+import { getCopyAllText, parseSections } from '../services/sections';
 
 interface NoteCardProps {
   note: Note;
@@ -23,7 +24,17 @@ export const NoteCard: React.FC<NoteCardProps> = ({ note, user, viewMode = 'grid
     return true;
   });
 
-  const [showToast, setShowToast] = useState(false);
+  const [showToast, setShowToast] = useState<string | null>(null);
+  const [copiedSecId, setCopiedSecId] = useState<string | null>(null);
+  const [showAllChips, setShowAllChips] = useState(false);
+
+  const sections = useMemo(() => parseSections(note.content), [note.content]);
+  const isMultiSection = !!sections && sections.length > 0;
+  const MAX_VISIBLE_CHIPS = 6;
+  const visibleSections = isMultiSection
+    ? (showAllChips ? sections : sections.slice(0, MAX_VISIBLE_CHIPS))
+    : [];
+  const hiddenCount = isMultiSection ? Math.max(0, sections.length - MAX_VISIBLE_CHIPS) : 0;
 
   useEffect(() => {
     if (user?.isContentHidden) {
@@ -51,10 +62,26 @@ export const NoteCard: React.FC<NoteCardProps> = ({ note, user, viewMode = 'grid
     }
   };
 
+  const triggerToast = (message: string) => {
+    setShowToast(message);
+    setTimeout(() => {
+      setShowToast(curr => (curr === message ? null : curr));
+    }, 1800);
+  };
+
   const handleCopy = () => {
-    navigator.clipboard.writeText(note.content);
-    setShowToast(true);
-    setTimeout(() => setShowToast(false), 2000);
+    navigator.clipboard.writeText(getCopyAllText(note.content));
+    triggerToast(isMultiSection ? 'All sections copied' : 'Disalin ke clipboard');
+  };
+
+  const handleCopySection = (sec: NoteSection) => {
+    navigator.clipboard.writeText(sec.content);
+    setCopiedSecId(sec.id);
+    const shortLabel = sec.label.length > 22 ? `${sec.label.slice(0, 22)}…` : sec.label;
+    triggerToast(`Copied: ${shortLabel}`);
+    setTimeout(() => {
+      setCopiedSecId(curr => (curr === sec.id ? null : curr));
+    }, 1400);
   };
 
   const getCategoryColor = (cat: string) => {
@@ -82,8 +109,8 @@ export const NoteCard: React.FC<NoteCardProps> = ({ note, user, viewMode = 'grid
       
       {/* UI Toast Pop-out */}
       {showToast && (
-        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-[50] bg-emerald-500 text-white px-4 py-1.5 rounded-full text-[10px] font-semibold shadow-lg animate-in fade-in zoom-in slide-in-from-top-2 duration-300 whitespace-nowrap">
-          Disalin ke clipboard
+        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-[50] bg-emerald-600 text-white px-3.5 py-1.5 rounded-full text-[10px] font-semibold shadow-lg animate-in fade-in zoom-in slide-in-from-top-2 duration-200 whitespace-nowrap max-w-[90%] truncate">
+          {showToast}
         </div>
       )}
 
@@ -94,6 +121,11 @@ export const NoteCard: React.FC<NoteCardProps> = ({ note, user, viewMode = 'grid
               <span className={`text-[10px] font-semibold uppercase tracking-normal px-2 py-1 rounded-lg truncate max-w-[140px] sm:max-w-none ${getCategoryColor(note.category)}`}>
                 {note.category}
               </span>
+              {isMultiSection && (
+                <span className="text-[10px] font-semibold tabular-nums px-2 py-1 rounded-lg bg-stone-100 text-stone-600 dark:bg-zinc-800 dark:text-zinc-300 shrink-0">
+                  {sections.length} {sections.length === 1 ? 'part' : 'parts'}
+                </span>
+              )}
               {(isPassCategory || note.isPrivate) && (
                 <span title="Protected Note" className="text-red-500 dark:text-red-400 shrink-0">
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3.5 h-3.5">
@@ -128,10 +160,58 @@ export const NoteCard: React.FC<NoteCardProps> = ({ note, user, viewMode = 'grid
           </div>
         </div>
 
-        <div className="relative mt-3 border-t border-stone-50 dark:border-zinc-800 pt-2">
-          <p className={`text-sm text-stone-600 dark:text-zinc-400 break-words [overflow-wrap:anywhere] transition-colors duration-300 ${!showSensitive ? 'blur-md select-none opacity-50' : ''} ${viewMode === 'grid' ? 'line-clamp-4' : 'line-clamp-1'}`}>
-            {!showSensitive ? 'Protected content. Click eye icon to reveal.' : note.content}
-          </p>
+        <div className="relative mt-3 border-t border-stone-100 dark:border-zinc-800 pt-2.5">
+          {!showSensitive ? (
+            <p className="text-sm text-stone-600 dark:text-zinc-400 break-words [overflow-wrap:anywhere] transition-colors duration-300 blur-md select-none opacity-50 line-clamp-2">
+              Protected content. Click eye icon to reveal.
+            </p>
+          ) : isMultiSection ? (
+            <div className="flex flex-wrap gap-1.5">
+              {visibleSections.map((sec, idx) => {
+                const isCopied = copiedSecId === sec.id;
+                return (
+                  <button
+                    key={sec.id}
+                    type="button"
+                    onClick={() => ensureUnlocked(() => handleCopySection(sec))}
+                    title={`Copy ${sec.label}`}
+                    className={`inline-flex items-center gap-1.5 max-w-full px-2.5 py-1.5 rounded-lg text-[11px] font-medium border transition-colors duration-150 text-left ${
+                      isCopied
+                        ? 'bg-emerald-600 text-white border-emerald-600'
+                        : 'bg-stone-50 text-stone-700 border-stone-200/80 hover:border-indigo-400 hover:bg-indigo-50/70 hover:text-indigo-700 dark:bg-zinc-800/80 dark:text-zinc-200 dark:border-zinc-700/80 dark:hover:border-indigo-500/70 dark:hover:bg-indigo-950/40 dark:hover:text-indigo-300'
+                    }`}
+                  >
+                    <span className={`text-[9px] font-bold tabular-nums shrink-0 ${isCopied ? 'text-emerald-100' : 'text-stone-400 dark:text-zinc-500'}`}>
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <span className="truncate max-w-[140px]">{sec.label}</span>
+                    {isCopied ? (
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.25} stroke="currentColor" className="w-3 h-3 shrink-0">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                      </svg>
+                    ) : (
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.75} stroke="currentColor" className="w-3 h-3 shrink-0 opacity-60">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75" />
+                      </svg>
+                    )}
+                  </button>
+                );
+              })}
+              {hiddenCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllChips(prev => !prev)}
+                  className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition-colors"
+                >
+                  {showAllChips ? 'Show less' : `+${hiddenCount} more`}
+                </button>
+              )}
+            </div>
+          ) : (
+            <p className={`text-sm text-stone-600 dark:text-zinc-400 break-words [overflow-wrap:anywhere] transition-colors duration-300 ${viewMode === 'grid' ? 'line-clamp-4' : 'line-clamp-1'}`}>
+              {note.content}
+            </p>
+          )}
           <button 
             onClick={() => {
               if (!showSensitive) {

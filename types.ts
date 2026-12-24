@@ -4,6 +4,12 @@ export interface Category {
   user_id: string;
 }
 
+export interface NoteSection {
+  id: string;
+  label: string;
+  content: string;
+}
+
 export interface Note {
   id: string;
   title: string;

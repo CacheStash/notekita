@@ -8,6 +8,7 @@ import { SettingsModal } from './components/SettingsModal';
 import { Calendar } from './components/Calendar';
 import { PasswordVault } from './components/PasswordVault';
 import { supabase } from "./services/supabase";
+import { getSearchableText } from "./services/sections";
 
 const LockScreen = ({
   onUnlock,
@@ -473,7 +474,7 @@ const App: React.FC = () => {
       .filter(n => filter === 'All' || n.category === filter)
       .filter(n => 
         n.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
-        n.content.toLowerCase().includes(searchQuery.toLowerCase())
+        getSearchableText(n.content).toLowerCase().includes(searchQuery.toLowerCase())
       )
       .filter(n => {
         if (!dateFilter) return true;
